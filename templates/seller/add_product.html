@@ -1,0 +1,522 @@
+{% extends "base.html" %}
+
+{% block title %}Tambah Iklan HP{% endblock %}
+
+{% block extra_css %}
+<style>
+    .color-card { width: 200px; border: 2px solid #dee2e6; border-radius: 8px; overflow: hidden; transition: all 0.3s; }
+    .color-card:hover { border-color: #ff6b6b; box-shadow: 0 4px 12px rgba(255, 107, 107, 0.2); }
+    .color-card-header { padding: 10px; background: #f8f9fa; display: flex; align-items: center; justify-content: space-between; }
+    .color-dot { width: 30px; height: 30px; border-radius: 50%; border: 2px solid white; box-shadow: 0 2px 4px rgba(0,0,0,0.2); }
+    .color-card-body { position: relative; height: 150px; background: #f5f5f5; display: flex; align-items: center; justify-content: center; }
+    .color-card-body img { width: 100%; height: 100%; object-fit: cover; }
+    .color-badge { position: absolute; top: 5px; left: 5px; background: rgba(0,0,0,0.7); color: white; padding: 2px 8px; border-radius: 4px; font-size: 11px; }
+    .storage-badge { display: inline-block; padding: 8px 16px; background: white; border: 2px solid #dee2e6; border-radius: 6px; font-weight: 600; cursor: pointer; transition: all 0.2s; }
+    .storage-badge:hover { border-color: #ff6b6b; background: #fff5f5; }
+    .storage-badge .remove-btn { margin-left: 8px; color: #dc3545; cursor: pointer; }
+    .variant-table { font-size: 14px; }
+    .variant-table td { vertical-align: middle; }
+    .variant-color-cell { display: flex; align-items: center; gap: 8px; }
+    .variant-color-dot { width: 24px; height: 24px; border-radius: 50%; border: 2px solid #dee2e6; flex-shrink: 0; }
+    .step-badge { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border-radius: 20px; font-size: 13px; font-weight: 600; }
+    .step-complete { background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%); }
+    .info-box { background: linear-gradient(135deg, #e0f7fa 0%, #b2ebf2 100%); border-left: 4px solid #00acc1; padding: 15px; border-radius: 6px; }
+    .variant-row-disabled { background: #f8f9fa; opacity: 0.6; }
+    .variant-row-disabled input { pointer-events: none; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container mt-4 mb-5">
+    <div class="row justify-content-center">
+        <div class="col-md-10">
+            <div class="card border-0 shadow-sm p-4">
+                <h3 class="fw-bold mb-4 text-primary"><i class="bi bi-plus-square-fill"></i> Post Iklan HP Baru</h3>
+                <!-- ✅ WARNING BOX (TAMBAH INI) -->
+
+                <form action="/seller/add-product" method="POST" id="productForm">
+                    
+                    <!-- DATA DASAR -->
+                    <div class="card border-0 bg-light mb-4">
+                        <div class="card-body">
+                            <h5 class="fw-bold mb-3"><i class="bi bi-info-circle"></i> Informasi Dasar</h5>
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <label class="form-label fw-bold">Brand HP</label>
+                                    <select name="brand" class="form-select" required>
+                                        <option value="">Pilih Brand...</option>
+                                        <option value="Apple">Apple (iPhone)</option>
+                                        <option value="Samsung">Samsung</option>
+                                        <option value="Xiaomi">Xiaomi</option>
+                                        <option value="Oppo">Oppo</option>
+                                        <option value="Vivo">Vivo</option>
+                                        <option value="Realme">Realme</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label fw-bold">Kondisi</label>
+                                    <select name="condition" class="form-select" required>
+                                        <option value="Baru">Baru (BNIB)</option>
+                                        <option value="Like New">Bekas - Like New</option>
+                                        <option value="Sangat Baik">Bekas - Sangat Baik</option>
+                                        <option value="Baik">Bekas - Baik</option>
+                                    </select>
+                                </div>
+                                <div class="col-12">
+                                    <label class="form-label fw-bold">Nama Model</label>
+                                    <input type="text" name="name" class="form-control" placeholder="Contoh: iPhone 14 Pro Max" required>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- HARGA & DESKRIPSI -->
+                    <div class="card border-0 bg-light mb-4">
+                        <div class="card-body">
+                            <h5 class="fw-bold mb-3"><i class="bi bi-cash-stack"></i> Harga & Deskripsi</h5>
+                            <div class="mb-3">
+                                <label class="form-label fw-bold">Harga Dasar (Rp)</label>
+                                <div class="input-group">
+                                    <span class="input-group-text">Rp</span>
+                                    <input type="text" id="display_price" class="form-control" placeholder="4.500.000" required>
+                                </div>
+                                <input type="hidden" name="price" id="real_price">
+                                <small class="text-muted">💡 Harga ini untuk varian paling murah. Untuk varian lebih mahal (misal 256GB, 512GB), bisa tambah harga di tabel nanti.</small>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label fw-bold">Deskripsi</label>
+                                <textarea name="description" class="form-control" rows="4" required></textarea>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- VARIAN -->
+                    <div class="card border-0 bg-light mb-4">
+                        <div class="card-body">
+                            <h5 class="fw-bold mb-3"><i class="bi bi-palette"></i> Varian Produk</h5>
+
+                            <div class="info-box mb-4">
+                                <strong><i class="bi bi-lightbulb-fill"></i> Cara:</strong> (1) Tambah warna + foto → (2) Tambah storage → (3) Isi stok & adjustment harga di tabel → (4) Hapus varian yang tidak punya stok
+                            </div>
+                            
+                            <!-- STEP 1 -->
+                            <div class="mb-4 p-3 border rounded bg-white">
+                                <div class="mb-3"><span class="step-badge" id="step1Badge"><i class="bi bi-1-circle"></i> Step 1: Warna & Foto</span></div>
+                                <div class="row g-2 mb-3">
+                                    <div class="col-md-3"><input type="text" id="colorName" class="form-control" placeholder="Nama warna"></div>
+                                    <div class="col-md-2"><input type="color" id="colorCode" class="form-control form-control-color w-100" value="#000000"></div>
+                                    <div class="col-md-5"><input type="file" id="colorImages" class="form-control" accept="image/*" multiple></div>
+                                    <div class="col-md-2"><button type="button" class="btn btn-success w-100" onclick="addColor()"><i class="bi bi-plus-lg"></i></button></div>
+                                </div>
+                                <div id="colorList" class="d-flex flex-wrap gap-3"></div>
+                                <input type="hidden" name="colors" id="colorsData">
+                            </div>
+                            
+                            <!-- STEP 2 -->
+                            <div class="mb-4 p-3 border rounded bg-white">
+                                <div class="mb-3"><span class="step-badge" id="step2Badge"><i class="bi bi-2-circle"></i> Step 2: Storage</span></div>
+                                <div class="row g-2 mb-3">
+                                    <div class="col-md-10"><input type="text" id="storageName" class="form-control" placeholder="128GB, 256GB..."></div>
+                                    <div class="col-md-2"><button type="button" class="btn btn-success w-100" onclick="addStorage()"><i class="bi bi-plus-lg"></i></button></div>
+                                </div>
+                                <div id="storageList" class="d-flex flex-wrap gap-2"></div>
+                                <input type="hidden" name="storages" id="storagesData">
+                            </div>
+                            
+                            <!-- STEP 3 -->
+                            <div class="p-3 border rounded bg-white">
+                                <div class="mb-3"><span class="step-badge" id="step3Badge"><i class="bi bi-3-circle"></i> Step 3: Atur Stok & Harga Per Varian</span></div>
+                                <div class="table-responsive">
+                                    <table class="table table-sm table-bordered variant-table">
+                                        <thead class="table-light">
+                                            <tr>
+                                                <th width="30%">Warna</th>
+                                                <th width="20%">Storage</th>
+                                                <th width="15%">Stok</th>
+                                                <th width="25%">Tambah Harga</th>
+                                                <th width="10%">Aksi</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="variantTableBody">
+                                            <tr><td colspan="5" class="text-center text-muted py-3"><i class="bi bi-inbox" style="font-size: 2rem;"></i><br><small>Tabel muncul otomatis setelah tambah warna & storage</small></td></tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                                <small class="text-muted"><i class="bi bi-info-circle"></i> <strong>Tips:</strong> Kolom "Tambah Harga" untuk varian yang lebih mahal. Misal: 128GB = Rp 0 (pakai harga dasar), 256GB = +Rp 500.000, 512GB = +Rp 1.000.000</small>
+                                <input type="hidden" name="variants" id="variantsData">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- SPESIFIKASI -->
+                    <div class="card border-0 bg-light mb-4">
+                        <div class="card-body">
+                            <h5 class="fw-bold mb-3">
+                                <i class="bi bi-cpu"></i> Spesifikasi 
+                                <span class="badge bg-secondary">Opsional</span>
+                            </h5>
+                            
+                            <!-- ✅ TEMPLATE CARDS (BARU!) -->
+                            <div class="mb-3">
+                                <small class="text-muted fw-bold d-block mb-2">
+                                    <i class="bi bi-lightning-charge-fill"></i> Quick Add - Klik template:
+                                </small>
+                                <div class="d-flex flex-wrap gap-2" id="specTemplates">
+                                    <button type="button" class="btn btn-sm btn-outline-primary" onclick="addSpecFromTemplate('Layar')">
+                                        <i class="bi bi-display"></i> Layar
+                                    </button>
+                                    <button type="button" class="btn btn-sm btn-outline-primary" onclick="addSpecFromTemplate('Prosesor')">
+                                        <i class="bi bi-cpu"></i> Prosesor
+                                    </button>
+                                    <button type="button" class="btn btn-sm btn-outline-primary" onclick="addSpecFromTemplate('RAM')">
+                                        <i class="bi bi-memory"></i> RAM
+                                    </button>
+                                    <button type="button" class="btn btn-sm btn-outline-primary" onclick="addSpecFromTemplate('Penyimpanan Internal')">
+                                        <i class="bi bi-hdd"></i> Storage
+                                    </button>
+                                    <button type="button" class="btn btn-sm btn-outline-primary" onclick="addSpecFromTemplate('Kamera Belakang')">
+                                        <i class="bi bi-camera"></i> Kamera Belakang
+                                    </button>
+                                    <button type="button" class="btn btn-sm btn-outline-primary" onclick="addSpecFromTemplate('Kamera Depan')">
+                                        <i class="bi bi-camera-fill"></i> Kamera Depan
+                                    </button>
+                                    <button type="button" class="btn btn-sm btn-outline-primary" onclick="addSpecFromTemplate('Baterai')">
+                                        <i class="bi bi-battery-charging"></i> Baterai
+                                    </button>
+                                    <button type="button" class="btn btn-sm btn-outline-primary" onclick="addSpecFromTemplate('Sensor')">
+                                        <i class="bi bi-fingerprint"></i> Sensor
+                                    </button>
+                                    <button type="button" class="btn btn-sm btn-outline-primary" onclick="addSpecFromTemplate('Sistem Operasi')">
+                                        <i class="bi bi-phone"></i> OS
+                                    </button>
+                                    <button type="button" class="btn btn-sm btn-outline-primary" onclick="addSpecFromTemplate('Warna Tersedia')">
+                                        <i class="bi bi-palette"></i> Warna
+                                    </button>
+                                    <button type="button" class="btn btn-sm btn-outline-primary" onclick="addSpecFromTemplate('Jaringan')">
+                                        <i class="bi bi-wifi"></i> Jaringan
+                                    </button>
+                                    <button type="button" class="btn btn-sm btn-outline-primary" onclick="addSpecFromTemplate('Fitur')">
+                                        <i class="bi bi-star"></i> Fitur
+                                    </button>
+                                </div>
+                            </div>
+                            
+                            <hr>
+                            
+                            <!-- FORM SPESIFIKASI -->
+                            <div id="specsList"></div>
+                            <button type="button" class="btn btn-sm btn-outline-secondary" onclick="addSpec()">
+                                <i class="bi bi-plus-circle"></i> Tambah Manual
+                            </button>
+                            <input type="hidden" name="specifications" id="specificationsData">
+                        </div>
+                    </div>
+
+                    <!-- SUBMIT -->
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-primary btn-lg fw-bold"><i class="bi bi-megaphone-fill"></i> Tayangkan Iklan!</button>
+                        <button type="button" class="btn btn-outline-secondary" onclick="saveDraft()"><i class="bi bi-save"></i> Simpan Draft</button>
+                        <a href="/seller/dashboard" class="btn btn-link">Batal</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+let colors = [], storages = [], variants = [], specifications = [];
+
+function addColor() {
+    const colorName = document.getElementById('colorName').value.trim();
+    const colorCode = document.getElementById('colorCode').value;
+    const fileInput = document.getElementById('colorImages');
+    
+    if (!colorName) { alert('❌ Nama warna kosong!'); return; }
+    if (!fileInput.files || fileInput.files.length === 0) { alert('❌ Upload minimal 1 foto!'); return; }
+    if (colors.some(c => c.name.toLowerCase() === colorName.toLowerCase())) { alert('❌ Warna sudah ada!'); return; }
+    
+    // ✅ KOMPRESS GAMBAR
+    const imagePromises = Array.from(fileInput.files).map(file => {
+        return new Promise(resolve => {
+            const reader = new FileReader();
+            reader.onload = e => {
+                const img = new Image();
+                img.onload = () => {
+                    const canvas = document.createElement('canvas');
+                    const maxSize = 800; // Max width/height
+                    let width = img.width;
+                    let height = img.height;
+                    
+                    if (width > height) {
+                        if (width > maxSize) {
+                            height *= maxSize / width;
+                            width = maxSize;
+                        }
+                    } else {
+                        if (height > maxSize) {
+                            width *= maxSize / height;
+                            height = maxSize;
+                        }
+                    }
+                    
+                    canvas.width = width;
+                    canvas.height = height;
+                    canvas.getContext('2d').drawImage(img, 0, 0, width, height);
+                    resolve(canvas.toDataURL('image/jpeg', 0.7)); // Quality 70%
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        });
+    });
+    
+    Promise.all(imagePromises).then(images => {
+        colors.push({ name: colorName, code: colorCode, images: images, imageCount: images.length });
+        renderColors();
+        generateVariants();
+        updateStepBadges();
+        document.getElementById('colorName').value = '';
+        document.getElementById('colorCode').value = '#000000';
+        fileInput.value = '';
+    });
+}
+
+function removeColor(index) { colors.splice(index, 1); renderColors(); generateVariants(); updateStepBadges(); }
+
+function renderColors() {
+    const colorList = document.getElementById('colorList');
+    if (colors.length === 0) { colorList.innerHTML = '<small class="text-muted">Belum ada warna</small>'; }
+    else { colorList.innerHTML = colors.map((c, i) => `<div class="color-card"><div class="color-card-header"><div class="d-flex align-items-center gap-2"><div class="color-dot" style="background: ${c.code};"></div><strong style="font-size: 13px;">${c.name}</strong></div><button type="button" class="btn btn-sm btn-danger" onclick="removeColor(${i})" style="padding: 2px 8px;"><i class="bi bi-x"></i></button></div><div class="color-card-body"><img src="${c.images[0]}" alt="${c.name}"><span class="color-badge">${c.imageCount} foto</span></div></div>`).join(''); }
+    document.getElementById('colorsData').value = JSON.stringify(colors);
+}
+
+function addStorage() {
+    const storageName = document.getElementById('storageName').value.trim();
+    if (!storageName) { alert('❌ Storage kosong!'); return; }
+    if (storages.includes(storageName)) { alert('❌ Storage sudah ada!'); return; }
+    storages.push(storageName); renderStorages(); generateVariants(); updateStepBadges(); document.getElementById('storageName').value = '';
+}
+
+function removeStorage(index) { storages.splice(index, 1); renderStorages(); generateVariants(); updateStepBadges(); }
+
+function renderStorages() {
+    const storageList = document.getElementById('storageList');
+    if (storages.length === 0) { storageList.innerHTML = '<small class="text-muted">Belum ada storage</small>'; }
+    else { storageList.innerHTML = storages.map((s, i) => `<div class="storage-badge">${s}<span class="remove-btn" onclick="removeStorage(${i})"><i class="bi bi-x-circle-fill"></i></span></div>`).join(''); }
+    document.getElementById('storagesData').value = JSON.stringify(storages);
+}
+
+function generateVariants() {
+    const tbody = document.getElementById('variantTableBody');
+    if (colors.length === 0 || storages.length === 0) { 
+        tbody.innerHTML = '<tr><td colspan="5" class="text-center text-muted py-3"><i class="bi bi-inbox" style="font-size: 2rem;"></i><br><small>Tabel muncul otomatis setelah tambah warna & storage</small></td></tr>'; 
+        variants = []; 
+        return; 
+    }
+    
+    // ✅ AMBIL HARGA DASAR DARI INPUT
+    const basePrice = parseInt(document.getElementById('real_price').value) || 0;
+    
+    // Preserve existing variants
+    const newVariants = [];
+    colors.forEach(c => {
+        storages.forEach(s => {
+            const existing = variants.find(v => v.color === c.name && v.storage === s);
+            if (existing) {
+                newVariants.push(existing);
+            } else {
+                // ✅ AUTO FILL DENGAN HARGA DASAR (bukan 0 lagi!)
+                newVariants.push({ 
+                    color: c.name, 
+                    colorCode: c.code, 
+                    storage: s, 
+                    stock: 0, 
+                    priceAdjustment: 0,  // Ini tetap 0 (karena pakai harga dasar)
+                    finalPrice: basePrice,  // ← INI YANG DITAMPILKAN DI INPUT
+                    enabled: true 
+                });
+            }
+        });
+    });
+    variants = newVariants;
+    
+    tbody.innerHTML = variants.map((v, i) => `
+        <tr class="${!v.enabled ? 'variant-row-disabled' : ''}">
+            <td><div class="variant-color-cell"><div class="variant-color-dot" style="background: ${v.colorCode};"></div><span>${v.color}</span></div></td>
+            <td><strong>${v.storage}</strong></td>
+            <td><input type="number" class="form-control form-control-sm" value="${v.stock}" min="0" onchange="updateVariantStock(${i}, this.value)" ${!v.enabled ? 'disabled' : ''}></td>
+            <td>
+                <div class="input-group input-group-sm">
+                    <span class="input-group-text">Rp</span>
+                    <input type="text" 
+                           class="form-control variant-price-input" 
+                           value="${v.finalPrice > 0 ? formatNumber(v.finalPrice) : (basePrice > 0 ? formatNumber(basePrice) : '')}" 
+                           oninput="formatVariantPriceInput(this, ${i})" 
+                           placeholder="${basePrice > 0 ? formatNumber(basePrice) : '0'}" 
+                           ${!v.enabled ? 'disabled' : ''}>
+                </div>
+                <small class="text-muted" style="font-size: 10px;">
+                    <i class="bi bi-info-circle"></i> Otomatis terisi harga dasar, bisa diedit
+                </small>
+            </td>
+            <td><button type="button" class="btn btn-sm ${v.enabled ? 'btn-danger' : 'btn-success'}" onclick="toggleVariant(${i})" title="${v.enabled ? 'Hapus' : 'Aktifkan'}"><i class="bi bi-${v.enabled ? 'trash' : 'arrow-counterclockwise'}"></i></button></td>
+        </tr>
+    `).join('');
+    
+    updateVariantsData();
+}
+
+// ✅ FUNCTION BARU: Format Input Harga Final Per Varian
+function formatVariantPriceInput(input, index) {
+    const cursorPos = input.selectionStart;
+    const oldLength = input.value.length;
+    const cleanValue = input.value.replace(/\D/g, '');
+    const formatted = cleanValue ? formatNumber(cleanValue) : '';
+    input.value = formatted;
+    
+    // Update finalPrice di variant
+    variants[index].finalPrice = parseInt(cleanValue) || 0;
+    
+    // Hitung priceAdjustment (selisih dengan harga dasar)
+    const basePrice = parseInt(document.getElementById('real_price').value) || 0;
+    variants[index].priceAdjustment = variants[index].finalPrice - basePrice;
+    
+    // Restore cursor position
+    const newLength = formatted.length;
+    const diff = newLength - oldLength;
+    input.setSelectionRange(cursorPos + diff, cursorPos + diff);
+    
+    updateVariantsData();
+}
+
+function toggleVariant(index) {
+    variants[index].enabled = !variants[index].enabled;
+    if (!variants[index].enabled) {
+        variants[index].stock = 0;
+    }
+    generateVariants();
+}
+
+function updateVariantStock(index, value) { 
+    variants[index].stock = parseInt(value) || 0; 
+    updateVariantsData(); 
+}
+
+function formatPriceInput(input, index) {
+    const cursorPos = input.selectionStart;
+    const oldLength = input.value.length;
+    const cleanValue = input.value.replace(/\D/g, '');
+    const formatted = cleanValue ? formatNumber(cleanValue) : '';
+    input.value = formatted;
+    variants[index].priceAdjustment = parseInt(cleanValue) || 0;
+    
+    // Restore cursor position
+    const newLength = formatted.length;
+    const diff = newLength - oldLength;
+    input.setSelectionRange(cursorPos + diff, cursorPos + diff);
+    
+    updateVariantsData();
+}
+
+function updateVariantsData() { 
+    document.getElementById('variantsData').value = JSON.stringify(variants.filter(v => v.enabled)); 
+}
+
+function addSpec() { const specId = Date.now(); specifications.push({ id: specId, key: '', value: '' }); renderSpecs(); }
+function removeSpec(id) { specifications = specifications.filter(s => s.id !== id); renderSpecs(); }
+function updateSpec(id, field, value) { const spec = specifications.find(s => s.id === id); if (spec) spec[field] = value; updateSpecsData(); }
+function updateSpecsData() { const validSpecs = specifications.filter(s => s.key && s.value); document.getElementById('specificationsData').value = JSON.stringify(validSpecs); }
+function renderSpecs() { const specsList = document.getElementById('specsList'); specsList.innerHTML = specifications.map(s => `<div class="row g-2 mb-2"><div class="col-md-4"><input type="text" class="form-control form-control-sm" placeholder="Nama" value="${s.key}" oninput="updateSpec(${s.id}, 'key', this.value)"></div><div class="col-md-7"><input type="text" class="form-control form-control-sm" placeholder="Nilai" value="${s.value}" oninput="updateSpec(${s.id}, 'value', this.value)"></div><div class="col-md-1"><button type="button" class="btn btn-danger btn-sm w-100" onclick="removeSpec(${s.id})"><i class="bi bi-trash"></i></button></div></div>`).join(''); }
+
+const displayPrice = document.getElementById('display_price');
+const realPrice = document.getElementById('real_price');
+displayPrice.addEventListener('input', function() { 
+    const cursorPos = this.selectionStart;
+    const oldLength = this.value.length;
+    let numberString = this.value.replace(/[^0-9]/g, ''); 
+    realPrice.value = numberString; 
+    const formatted = numberString ? formatNumber(numberString) : '';
+    this.value = formatted;
+    
+    // Restore cursor
+    const newLength = formatted.length;
+    const diff = newLength - oldLength;
+    this.setSelectionRange(cursorPos + diff, cursorPos + diff);
+});
+
+function formatNumber(num) { return parseInt(num).toLocaleString('id-ID'); }
+
+function updateStepBadges() {
+    const step1 = document.getElementById('step1Badge'); const step2 = document.getElementById('step2Badge'); const step3 = document.getElementById('step3Badge');
+    if (colors.length > 0) { step1.classList.add('step-complete'); step1.innerHTML = '<i class="bi bi-check-circle-fill"></i> Step 1: Warna (' + colors.length + ')'; } else { step1.classList.remove('step-complete'); step1.innerHTML = '<i class="bi bi-1-circle"></i> Step 1: Warna & Foto'; }
+    if (storages.length > 0) { step2.classList.add('step-complete'); step2.innerHTML = '<i class="bi bi-check-circle-fill"></i> Step 2: Storage (' + storages.length + ')'; } else { step2.classList.remove('step-complete'); step2.innerHTML = '<i class="bi bi-2-circle"></i> Step 2: Storage'; }
+    const enabledVariants = variants.filter(v => v.enabled);
+    if (enabledVariants.length > 0) { step3.classList.add('step-complete'); step3.innerHTML = '<i class="bi bi-check-circle-fill"></i> Step 3: ' + enabledVariants.length + ' Varian'; } else { step3.classList.remove('step-complete'); step3.innerHTML = '<i class="bi bi-3-circle"></i> Step 3: Stok Per Varian'; }
+}
+
+document.getElementById('productForm').addEventListener('submit', function(e) {
+    if (colors.length === 0) { e.preventDefault(); alert('❌ Minimal 1 warna!'); return; }
+    if (storages.length === 0) { e.preventDefault(); alert('❌ Minimal 1 storage!'); return; }
+    const enabledVariants = variants.filter(v => v.enabled);
+    const totalStock = enabledVariants.reduce((sum, v) => sum + v.stock, 0);
+    if (totalStock === 0) { e.preventDefault(); alert('❌ Minimal 1 varian harus ada stok!'); return; }
+});
+
+function saveDraft() {
+    const formData = { brand: document.querySelector('[name="brand"]').value, name: document.querySelector('[name="name"]').value, condition: document.querySelector('[name="condition"]').value, colors: colors, storages: storages, variants: variants, specifications: specifications, price: realPrice.value, description: document.querySelector('[name="description"]').value };
+    localStorage.setItem('productDraft', JSON.stringify(formData)); alert('💾 Draft tersimpan!');
+}
+
+window.addEventListener('DOMContentLoaded', function() {
+    const draft = localStorage.getItem('productDraft');
+    if (draft) {
+        const shouldLoad = confirm('📋 Ada draft. Muat?');
+        if (shouldLoad) {
+            const data = JSON.parse(draft);
+            if (data.brand) document.querySelector('[name="brand"]').value = data.brand;
+            if (data.name) document.querySelector('[name="name"]').value = data.name;
+            if (data.condition) document.querySelector('[name="condition"]').value = data.condition;
+            if (data.price) { realPrice.value = data.price; displayPrice.value = formatNumber(data.price); }
+            if (data.description) document.querySelector('[name="description"]').value = data.description;
+            if (data.colors) { colors = data.colors; renderColors(); }
+            if (data.storages) { storages = data.storages; renderStorages(); }
+            if (data.variants) { variants = data.variants; }
+            if (data.specifications) { specifications = data.specifications; renderSpecs(); }
+            generateVariants(); updateStepBadges(); localStorage.removeItem('productDraft');
+        }
+    }
+});
+
+// ✅ FUNCTION BARU: Add Spec From Template (FIXED)
+function addSpecFromTemplate(templateKey) {
+    // Cek apakah spec dengan key ini sudah ada
+    const existing = specifications.find(s => s.key === templateKey);
+    if (existing) {
+        alert(`⚠️ "${templateKey}" sudah ada di daftar!`);
+        return;
+    }
+    
+    // Tambah spec baru dengan key pre-filled
+    const specId = Date.now();
+    specifications.push({ 
+        id: specId, 
+        key: templateKey,  // ← Otomatis terisi!
+        value: ''          // Penjual tinggal isi value-nya
+    });
+    
+    // ✅ PANGGIL renderSpecs() UNTUK UPDATE TAMPILAN
+    renderSpecs();
+    
+    // Auto focus ke input value yang baru dibuat
+    setTimeout(() => {
+        const allInputs = document.querySelectorAll('#specsList input[placeholder="Nilai"]');
+        const lastInput = allInputs[allInputs.length - 1];
+        if (lastInput) {
+            lastInput.focus();
+            lastInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+    }, 100);
+}
+</script>
+{% endblock %}

@@ -1,0 +1,476 @@
+{% extends "base.html" %}
+
+{% block title %}Instruksi Pembayaran{% endblock %}
+
+{% block extra_css %}
+<style>
+    body { background: #f5f5f5; }
+    
+    .payment-container {
+        max-width: 600px;
+        margin: 40px auto;
+        padding: 0 20px;
+    }
+    
+    .payment-card {
+        background: white;
+        border-radius: 16px;
+        padding: 30px;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        text-align: center;
+    }
+    
+    .status-badge {
+        display: inline-block;
+        padding: 8px 16px;
+        background: #fff3cd;
+        color: #856404;
+        border-radius: 20px;
+        font-size: 14px;
+        font-weight: 600;
+        margin-bottom: 20px;
+    }
+    
+    .payment-header {
+        margin-bottom: 30px;
+    }
+    
+    .payment-header h3 {
+        font-size: 24px;
+        font-weight: 700;
+        color: #333;
+        margin-bottom: 10px;
+    }
+    
+    .payment-amount {
+        font-size: 32px;
+        font-weight: 700;
+        color: #ff6b6b;
+        margin: 20px 0;
+    }
+    
+    .va-section {
+        background: #f8f9fa;
+        border-radius: 12px;
+        padding: 25px;
+        margin: 20px 0;
+    }
+    
+    .va-label {
+        font-size: 14px;
+        color: #666;
+        margin-bottom: 8px;
+    }
+    
+    .va-number {
+        font-size: 28px;
+        font-weight: 700;
+        color: #333;
+        letter-spacing: 2px;
+        font-family: 'Courier New', monospace;
+        margin: 10px 0;
+        padding: 15px;
+        background: white;
+        border: 2px dashed #dee2e6;
+        border-radius: 8px;
+    }
+    
+    .btn-copy {
+        background: #ff6b6b;
+        color: white;
+        border: none;
+        padding: 12px 24px;
+        border-radius: 8px;
+        font-weight: 600;
+        cursor: pointer;
+        margin-top: 15px;
+        transition: all 0.3s;
+    }
+    
+    .btn-copy:hover {
+        background: #ee5a6f;
+        transform: translateY(-2px);
+    }
+    
+    .qr-section {
+        margin: 30px 0;
+    }
+    
+    .qr-code {
+        max-width: 300px;
+        margin: 20px auto;
+        padding: 20px;
+        background: white;
+        border: 2px solid #e0e0e0;
+        border-radius: 12px;
+    }
+    
+    .qr-code img {
+        width: 100%;
+        height: auto;
+    }
+    
+    .instruction-list {
+        text-align: left;
+        margin-top: 30px;
+        padding: 20px;
+        background: #f8f9fa;
+        border-radius: 12px;
+    }
+    
+    .instruction-list h5 {
+        font-size: 16px;
+        font-weight: 700;
+        margin-bottom: 15px;
+        color: #333;
+    }
+    
+    .instruction-list ol {
+        padding-left: 20px;
+        margin: 0;
+    }
+    
+    .instruction-list li {
+        margin-bottom: 10px;
+        font-size: 14px;
+        color: #555;
+        line-height: 1.6;
+    }
+    
+    .timer {
+        margin-top: 20px;
+        padding: 15px;
+        background: #fff3cd;
+        border-radius: 8px;
+        font-size: 14px;
+        color: #856404;
+    }
+    
+    .timer strong {
+        font-size: 18px;
+        color: #ff6b6b;
+    }
+    
+    .btn-check-status {
+        margin-top: 20px;
+        padding: 12px 30px;
+        background: white;
+        border: 2px solid #ff6b6b;
+        color: #ff6b6b;
+        border-radius: 8px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s;
+    }
+    
+    .btn-check-status:hover {
+        background: #ff6b6b;
+        color: white;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="payment-container">
+    <div class="payment-card">
+        <span class="status-badge">
+            <i class="bi bi-clock-history"></i> Menunggu Pembayaran
+        </span>
+        
+        <div class="payment-header">
+            <h3>
+                <i class="bi bi-bank2"></i>
+                {% if payment_data.payment_method == 'bca_va' %}
+                    BCA Virtual Account
+                {% elif payment_data.payment_method == 'bni_va' %}
+                    BNI Virtual Account
+                {% elif payment_data.payment_method == 'mandiri_va' %}
+                    Mandiri Virtual Account
+                {% elif payment_data.payment_method == 'gopay' %}
+                    GoPay
+                {% elif payment_data.payment_method == 'qris' %}
+                    QRIS (Semua E-Wallet)
+                {% endif %}
+            </h3>
+            <p style="color: #888; font-size: 14px;">Invoice: {{ payment_data.order_id }}</p>
+        </div>
+        
+        <div class="payment-amount">
+            Rp {{ "{:,}".format(payment_data.total_amount).replace(',', '.') }}
+        </div>
+        
+        <!-- VIRTUAL ACCOUNT -->
+        {% if payment_data.va_number %}
+        <div class="va-section">
+            <div class="va-label">Nomor Virtual Account</div>
+            <div class="va-number" id="vaNumber">{{ payment_data.va_number }}</div>
+            <button class="btn-copy" onclick="copyVA()">
+                <i class="bi bi-clipboard"></i> Salin Nomor VA
+            </button>
+        </div>
+        
+        <div class="instruction-list">
+            <h5><i class="bi bi-info-circle"></i> Cara Pembayaran</h5>
+            <ol>
+                <li>Buka aplikasi {{ payment_data.bank.upper() }} mobile banking</li>
+                <li>Pilih menu <strong>Transfer > Virtual Account</strong></li>
+                <li>Masukkan nomor VA: <strong>{{ payment_data.va_number }}</strong></li>
+                <li>Masukkan nominal: <strong>Rp {{ "{:,}".format(payment_data.total_amount).replace(',', '.') }}</strong></li>
+                <li>Konfirmasi dan selesaikan pembayaran</li>
+            </ol>
+        </div>
+        {% endif %}
+        
+        <!-- MANDIRI BILL PAYMENT -->
+        {% if payment_data.bill_key %}
+        <div class="va-section">
+            <div class="va-label">Biller Code</div>
+            <div class="va-number">{{ payment_data.biller_code }}</div>
+            
+            <div class="va-label" style="margin-top: 15px;">Bill Key</div>
+            <div class="va-number" id="billKey">{{ payment_data.bill_key }}</div>
+            
+            <button class="btn-copy" onclick="copyBillKey()">
+                <i class="bi bi-clipboard"></i> Salin Bill Key
+            </button>
+        </div>
+        
+        <div class="instruction-list">
+            <h5><i class="bi bi-info-circle"></i> Cara Pembayaran</h5>
+            <ol>
+                <li>Login ke Mandiri Online/Livin'</li>
+                <li>Pilih menu <strong>Bayar > Multipayment</strong></li>
+                <li>Pilih penyedia jasa: <strong>Midtrans</strong></li>
+                <li>Masukkan Biller Code: <strong>{{ payment_data.biller_code }}</strong></li>
+                <li>Masukkan Bill Key: <strong>{{ payment_data.bill_key }}</strong></li>
+                <li>Konfirmasi pembayaran</li>
+            </ol>
+        </div>
+        {% endif %}
+        
+        <!-- QR CODE (GOPAY/QRIS) -->
+        {% if payment_data.qr_code_url %}
+        <div class="qr-section">
+            <div class="va-label">Scan QR Code</div>
+            <div class="qr-code">
+                <img src="{{ payment_data.qr_code_url }}" alt="QR Code">
+            </div>
+            
+            {% if payment_data.deeplink %}
+            <a href="{{ payment_data.deeplink }}" class="btn-copy" style="display: inline-block; text-decoration: none;">
+                <i class="bi bi-phone"></i> Buka di Aplikasi GoPay
+            </a>
+            {% endif %}
+        </div>
+        
+        <div class="instruction-list">
+            <h5><i class="bi bi-info-circle"></i> Cara Pembayaran</h5>
+            <ol>
+                <li>Buka aplikasi e-wallet kamu (GoPay, OVO, DANA, dll)</li>
+                <li>Scan QR code di atas</li>
+                <li>Konfirmasi pembayaran sebesar <strong>Rp {{ "{:,}".format(payment_data.total_amount).replace(',', '.') }}</strong></li>
+                <li>Pembayaran akan otomatis terverifikasi</li>
+            </ol>
+        </div>
+        {% endif %}
+        
+        <!-- TIMER -->
+        <div class="timer">
+            <i class="bi bi-hourglass-split"></i>
+            Selesaikan pembayaran dalam <strong id="countdown">24:00:00</strong>
+        </div>
+        
+        <!-- BUTTON CEK STATUS -->
+        <button class="btn-check-status" onclick="checkPaymentStatus()">
+            <i class="bi bi-arrow-clockwise"></i> Cek Status Pembayaran
+        </button>
+
+        <div class="mt-3">
+            <a href="#" onclick="cancelPayment()" class="text-decoration-none text-muted small">
+                <i class="bi bi-x-circle"></i> Batalkan & Ganti Metode Pembayaran
+            </a>
+        </div>
+        
+        <p style="margin-top: 20px; font-size: 12px; color: #999;">
+            <i class="bi bi-shield-check"></i> Pembayaran aman & terenkripsi
+        </p>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Data pembayaran
+const paymentData = {{ payment_data|tojson }};
+
+// Copy VA Number
+function copyVA() {
+    const vaNumber = document.getElementById('vaNumber').textContent;
+    navigator.clipboard.writeText(vaNumber).then(() => {
+        Swal.fire({
+            icon: 'success',
+            title: 'Berhasil!',
+            text: 'Nomor VA berhasil disalin',
+            timer: 2000,
+            showConfirmButton: false
+        });
+    });
+}
+
+// Copy Bill Key (Mandiri)
+function copyBillKey() {
+    const billKey = document.getElementById('billKey').textContent;
+    navigator.clipboard.writeText(billKey).then(() => {
+        Swal.fire({
+            icon: 'success',
+            title: 'Berhasil!',
+            text: 'Bill Key berhasil disalin',
+            timer: 2000,
+            showConfirmButton: false
+        });
+    });
+}
+
+function cancelPayment() {
+    Swal.fire({
+        title: 'Ganti Metode Pembayaran?',
+        text: "Kamu akan diarahkan kembali ke halaman checkout untuk memilih metode lain.",
+        icon: 'question',
+        showCancelButton: true,
+        confirmButtonColor: '#667eea',
+        cancelButtonColor: '#6c757d',
+        confirmButtonText: 'Ya, Ganti',
+        cancelButtonText: 'Lanjutkan Bayar'
+    }).then((result) => {
+        if (result.isConfirmed) {
+            // Ambil ID produk dari data payment (kita asumsikan ID cart tadi disimpan/dikirim balik)
+            // Jika Sepuh belum kirim balik ID cart, kita pakai cara redirect ke cart dulu agar aman
+            // Tapi kalau mau langsung ke checkout, kodenya begini:
+            
+            fetch('/api/payment/cancel', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ order_id: paymentData.order_id })
+            })
+            .then(() => {
+                // ✅ Redirect ke checkout lagi (tapi barang harus ada di keranjang)
+                // Karena tadi sudah di-clear, kita harus mengembalikan barang ke keranjang dulu di backend
+                window.location.href = '/cart'; 
+            });
+        }
+    });
+}
+
+// Countdown Timer (24 jam)
+let timeLeft = 24 * 60 * 60; // 24 jam dalam detik
+
+function updateCountdown() {
+    const hours = Math.floor(timeLeft / 3600);
+    const minutes = Math.floor((timeLeft % 3600) / 60);
+    const seconds = timeLeft % 60;
+    
+    document.getElementById('countdown').textContent = 
+        `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+    
+    if (timeLeft > 0) {
+        timeLeft--;
+    } else {
+        clearInterval(timerInterval);
+        Swal.fire({
+            icon: 'error',
+            title: 'Waktu Habis',
+            text: 'Pembayaran kamu sudah expired. Silakan order ulang.',
+            confirmButtonColor: '#ff6b6b'
+        }).then(() => {
+            window.location.href = '/cart';
+        });
+    }
+}
+
+const timerInterval = setInterval(updateCountdown, 1000);
+
+// Check Payment Status (VERSI ASLI - BUKAN DUMMY)
+function checkPaymentStatus() {
+    Swal.fire({
+        title: 'Mengecek Status...',
+        text: 'Mohon tunggu sebentar, Puh.',
+        allowOutsideClick: false,
+        didOpen: () => {
+            Swal.showLoading();
+        }
+    });
+    
+    // Panggil API Check Status di app.py
+    fetch('/api/payment/check-status', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+            order_id: paymentData.order_id
+        })
+    })
+    .then(res => res.json())
+    .then(data => {
+        if (data.status === 'paid') {
+            clearInterval(timerInterval); // Matikan timer
+            Swal.fire({
+                icon: 'success',
+                title: 'LUNAS, PUH!',
+                text: 'Pembayaran sudah kami terima. HP pesananmu segera diproses!',
+                confirmButtonColor: '#28a745'
+            }).then(() => {
+                // Arahkan ke halaman profil (Riwayat Pesanan)
+                window.location.href = '/profile?tab=riwayat';
+            });
+        } else if (data.status === 'pending') {
+            Swal.fire({
+                icon: 'info',
+                title: 'Belum Masuk',
+                text: 'Duitnya belum kelihatan nih, Puh. Coba cek m-banking lagi ya.',
+                confirmButtonColor: '#ff6b6b'
+            });
+        } else {
+            Swal.fire({
+                icon: 'error',
+                title: 'Ada Masalah',
+                text: data.message || 'Gagal mengecek status pembayaran.',
+                confirmButtonColor: '#ff6b6b'
+            });
+        }
+    })
+    .catch(err => {
+        console.error('Error:', err);
+        Swal.fire('Error', 'Gagal menyambung ke server', 'error');
+    });
+}
+
+// Auto check payment status setiap 30 detik
+setInterval(() => {
+    fetch('/api/payment/check-status', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+            order_id: paymentData.order_id
+        })
+    })
+    .then(res => res.json())
+    .then(data => {
+        if (data.status === 'paid') {
+            clearInterval(timerInterval);
+            Swal.fire({
+                icon: 'success',
+                title: 'Pembayaran Berhasil!',
+                text: 'Terima kasih, pesanan kamu sedang diproses.',
+                confirmButtonColor: '#27ae60'
+            }).then(() => {
+                window.location.href = '/profile?tab=riwayat';
+            });
+        }
+    })
+    .catch(err => console.error('Error checking status:', err));
+}, 30000); // Check setiap 30 detik
+</script>
+{% endblock %}

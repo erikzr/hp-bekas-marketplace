@@ -1,0 +1,219 @@
+{% extends "base.html" %}
+
+{% block title %}Riwayat Penjualan - HP Bekas{% endblock %}
+
+{% block content %}
+<div class="container mt-4 mb-5">
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="fw-bold">
+            <i class="bi bi-clock-history text-success"></i> Riwayat Penjualan
+        </h2>
+        <a href="{{ url_for('seller_dashboard') }}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i> Kembali ke Dashboard
+        </a>
+    </div>
+
+    <!-- Summary Cards -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm p-3 bg-success bg-opacity-10 text-success">
+                <small class="text-uppercase fw-bold">Total Pendapatan</small>
+                <h3 class="fw-bold mb-0">Rp {{ total_revenue | rupiah }}</h3>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm p-3 bg-primary bg-opacity-10 text-primary">
+                <small class="text-uppercase fw-bold">Total Unit Terjual</small>
+                <h3 class="fw-bold mb-0">{{ total_units }} HP</h3>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm p-3 bg-info bg-opacity-10 text-info">
+                <small class="text-uppercase fw-bold">Total Transaksi</small>
+                <h3 class="fw-bold mb-0">{{ sales|length }} Order</h3>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tabel Riwayat -->
+    <div class="card border-0 shadow-sm">
+        <div class="card-header bg-white py-3">
+            <h5 class="fw-bold mb-0">
+                <i class="bi bi-list-check"></i> Daftar Pesanan yang Sudah Dibayar
+            </h5>
+        </div>
+        
+        {% if sales %}
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th style="width: 15%;">Tanggal</th>
+                        <th style="width: 12%;">Order ID</th>
+                        <th style="width: 15%;">Pembeli</th>
+                        <th style="width: 20%;">Produk</th>
+                        <th style="width: 18%;">Detail Varian</th>
+                        <th style="width: 8%;" class="text-center">Qty</th>
+                        <th style="width: 12%;" class="text-end">Total Harga</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for order in sales %}
+                    <tr>
+                        <!-- Tanggal -->
+                        <td>
+                            <small class="text-muted">
+                                <i class="bi bi-calendar3"></i>
+                                {{ order.created_at.strftime('%d %b %Y') }}
+                            </small>
+                            <br>
+                            <small class="text-muted">
+                                <i class="bi bi-clock"></i>
+                                {{ order.created_at.strftime('%H:%M') }}
+                            </small>
+                        </td>
+                        
+                        <!-- Order ID -->
+                        <td>
+                            <span class="badge bg-primary bg-opacity-10 text-primary font-monospace">
+                                {{ order.order_id }}
+                            </span>
+                        </td>
+                        
+                        <!-- Pembeli ✅ DENGAN PROTEKSI -->
+                        <td>
+                            {% if order.buyer %}
+                            <div class="d-flex align-items-center gap-2">
+                                <div class="bg-secondary text-white rounded-circle d-flex align-items-center justify-content-center" 
+                                     style="width: 35px; height: 35px; font-size: 14px;">
+                                    {{ order.buyer.username[0].upper() }}
+                                </div>
+                                <div>
+                                    <div class="fw-bold">{{ order.buyer.username }}</div>
+                                    <small class="text-muted">{{ order.buyer.email }}</small>
+                                </div>
+                            </div>
+                            {% else %}
+                            <small class="text-muted"><i class="bi bi-person-x"></i> User tidak ditemukan</small>
+                            {% endif %}
+                        </td>
+                        
+                        <!-- Produk ✅ DENGAN PROTEKSI -->
+                        <td>
+                            {% if order.product %}
+                            <div class="d-flex align-items-center gap-2">
+                                {% if order.product.image %}
+                                <img src="{{ url_for('static', filename='uploads/' + order.product.image) }}" 
+                                     class="rounded shadow-sm"
+                                     style="width: 50px; height: 50px; object-fit: cover;">
+                                {% else %}
+                                <div class="bg-light rounded d-flex align-items-center justify-content-center" 
+                                     style="width: 50px; height: 50px;">
+                                    <i class="bi bi-phone text-muted"></i>
+                                </div>
+                                {% endif %}
+                                <div>
+                                    <div class="fw-bold">{{ order.product.name }}</div>
+                                    <small class="text-muted">{{ order.product.brand }}</small>
+                                </div>
+                            </div>
+                            {% else %}
+                            <small class="text-muted"><i class="bi bi-trash"></i> Produk sudah dihapus</small>
+                            {% endif %}
+                        </td>
+                        
+                        <!-- Detail Varian ✅ DENGAN PROTEKSI -->
+                        <td>
+                            {% if order.variant %}
+                            <div class="d-flex align-items-center gap-2 mb-1">
+                                <div style="width: 20px; height: 20px; border-radius: 50%; border: 2px solid #dee2e6; background: {{ order.variant.color_code }};"></div>
+                                <span class="badge bg-light text-dark">{{ order.variant.color_name }}</span>
+                            </div>
+                            <div>
+                                <span class="badge bg-info bg-opacity-10 text-info">
+                                    <i class="bi bi-hdd"></i> {{ order.variant.storage }}
+                                </span>
+                            </div>
+                            {% if order.variant.sku %}
+                            <small class="text-muted d-block mt-1">SKU: {{ order.variant.sku }}</small>
+                            {% endif %}
+                            {% else %}
+                            <small class="text-muted">Varian tidak tersedia</small>
+                            {% endif %}
+                        </td>
+                        
+                        <!-- Quantity -->
+                        <td class="text-center">
+                            <span class="badge bg-dark fs-6">{{ order.quantity }}x</span>
+                        </td>
+                        
+                        <!-- Total Harga -->
+                        <td class="text-end">
+                            <div class="fw-bold text-success fs-6">
+                                Rp {{ order.total_price | rupiah }}
+                            </div>
+                            <small class="text-muted">
+                                @ Rp {{ (order.total_price / order.quantity) | int | rupiah }}
+                            </small>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+                
+                <!-- Footer Total -->
+                <tfoot class="table-light">
+                    <tr class="fw-bold">
+                        <td colspan="5" class="text-end">TOTAL KESELURUHAN:</td>
+                        <td class="text-center">{{ total_units }} Unit</td>
+                        <td class="text-end text-success fs-5">Rp {{ total_revenue | rupiah }}</td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+        {% else %}
+        <div class="card-body text-center py-5">
+            <i class="bi bi-inbox text-muted" style="font-size: 4rem;"></i>
+            <p class="text-muted mt-3">Belum ada penjualan. Sabar ya Puh, pasti laku! �</p>
+        </div>
+        {% endif %}
+        
+        <!-- Info Footer -->
+        <div class="card-footer bg-light">
+            <small class="text-muted">
+                <i class="bi bi-info-circle"></i> 
+                Data ini menampilkan semua pesanan yang <strong>sudah dibayar</strong> oleh pembeli.
+                Stok produk sudah otomatis berkurang saat pembayaran berhasil.
+            </small>
+        </div>
+    </div>
+
+    <!-- Export Button (Optional) -->
+    <div class="text-end mt-3">
+        <button class="btn btn-outline-success" onclick="exportToCSV()">
+            <i class="bi bi-file-earmark-spreadsheet"></i> Export ke Excel
+        </button>
+    </div>
+</div>
+
+<script>
+function exportToCSV() {
+    alert('Fitur export akan segera hadir! �');
+}
+</script>
+
+<style>
+.font-monospace {
+    font-family: 'Courier New', monospace;
+}
+
+tbody tr:hover {
+    background-color: rgba(13, 110, 253, 0.05);
+}
+
+.badge {
+    font-weight: 500;
+    padding: 0.35em 0.65em;
+}
+</style>
+{% endblock %}

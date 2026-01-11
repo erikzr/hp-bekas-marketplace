@@ -1,0 +1,1546 @@
+{% extends "base.html" %}
+
+{% block title %}{{ product.name }} - Detail Produk{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* Product Detail Container */
+    .product-detail-wrapper {
+        background: white;
+        border-radius: 8px;
+        padding: 20px;
+        box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+    }
+    
+    /* Image Gallery */
+    .main-image-container {
+        position: relative;
+        background: #fafafa;
+        border-radius: 8px;
+        padding: 15px;
+        height: 350px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+    }
+    
+    .main-image-container img {
+        max-width: 100%;
+        max-height: 100%;
+        object-fit: contain;
+        transition: transform 0.3s;
+    }
+    
+    .main-image-container:hover img {
+        transform: scale(1.05);
+    }
+    
+    /* Thumbnail Slider */
+    #thumbSlider {
+        display: flex;
+        gap: 8px;
+        overflow-x: auto;
+        scroll-behavior: smooth;
+        padding: 10px 0;
+    }
+    
+    #thumbSlider::-webkit-scrollbar {
+        height: 6px;
+    }
+    
+    #thumbSlider::-webkit-scrollbar-track {
+        background: #f1f1f1;
+        border-radius: 10px;
+    }
+    
+    #thumbSlider::-webkit-scrollbar-thumb {
+        background: #888;
+        border-radius: 10px;
+    }
+    
+    .thumb-box {
+        min-width: 80px;
+        height: 80px;
+        border: 2px solid #e5e5e5;
+        border-radius: 6px;
+        cursor: pointer;
+        transition: all 0.2s;
+        overflow: hidden;
+    }
+    
+    .thumb-box:hover, .thumb-box.active {
+        border-color: #ff6b6b;
+        transform: translateY(-2px);
+    }
+    
+    .thumb-box img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+    
+    /* Product Info Section */
+    .product-info-header {
+        border-bottom: 1px solid #f0f0f0;
+        padding-bottom: 20px;
+        margin-bottom: 20px;
+    }
+    
+    .product-title {
+        font-size: 20px;
+        font-weight: 500;
+        line-height: 1.4;
+        margin-bottom: 10px;
+    }
+    
+    .product-rating {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        font-size: 14px;
+    }
+    
+    .rating-stars {
+        color: #ff6b6b;
+    }
+    
+    .product-price-section {
+        background: #fafafa;
+        padding: 20px;
+        border-radius: 8px;
+        margin-bottom: 20px;
+    }
+    
+    .original-price {
+        font-size: 16px;
+        color: #929292;
+        text-decoration: line-through;
+        margin-right: 10px;
+    }
+    
+    .current-price {
+        font-size: 30px;
+        font-weight: 600;
+        color: #ff6b6b;
+    }
+    
+    .discount-badge {
+        background: #ff6b6b;
+        color: white;
+        padding: 2px 8px;
+        border-radius: 4px;
+        font-size: 12px;
+        font-weight: 600;
+        margin-left: 10px;
+    }
+    
+    /* Color & Storage Options */
+    .color-option {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        border: 2px solid #e5e5e5;
+        cursor: pointer;
+        transition: all 0.2s;
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.3s ease;
+
+    }
+    
+    .color-option:hover {
+        border-color: #ff6b6b;
+        transform: scale(1.1);
+    }
+    
+    .color-option.active {
+        border-color: #ff6b6b;
+        border-width: 3px;
+    }
+    
+    .color-option i {
+        font-size: 18px;
+        display: none;
+    }
+    
+    .color-option.active i {
+        display: block;
+    }
+    
+    .storage-option {
+        padding: 8px 16px;
+        border: 2px solid #e5e5e5;
+        border-radius: 6px;
+        background: white;
+        cursor: pointer;
+        transition: all 0.2s;
+        font-weight: 500;
+        transition: all 0.3s ease;
+    }
+    
+    .storage-option:hover {
+        border-color: #ff6b6b;
+        background: #fff5f5;
+    }
+    
+    .storage-option.active {
+        border-color: #ff6b6b;
+        background: #ff6b6b;
+        color: white;
+    }
+    
+    /* Voucher Section */
+    .voucher-section-large {
+        background: linear-gradient(135deg, #fff9e6 0%, #fffbf0 100%);
+        border: 1px solid #ffe8cc;
+        border-radius: 8px;
+        padding: 15px;
+    }
+    
+    .voucher-card {
+        flex: 1;
+        background: white;
+        border: 1px dashed #ff6b6b;
+        border-radius: 6px;
+        padding: 12px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-width: 180px;
+    }
+    
+    .voucher-icon {
+        width: 40px;
+        height: 40px;
+        background: #fff5f5;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #ff6b6b;
+        font-size: 18px;
+    }
+    
+    /* Quantity Selector */
+    .quantity-selector {
+        display: flex;
+        align-items: center;
+        border: 1px solid #e5e5e5;
+        border-radius: 6px;
+        overflow: hidden;
+    }
+    
+    .quantity-selector input {
+        width: 60px;
+        height: 36px;
+        border: none;
+        text-align: center;
+        font-size: 16px;
+        font-weight: 500;
+        background: white;
+    }
+    
+    .qty-btn {
+        width: 36px;
+        height: 36px;
+        border: none;
+        background: white;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 18px;
+        color: #666;
+        transition: all 0.2s;
+    }
+    
+    .qty-btn:hover {
+        background: #f5f5f5;
+        color: #ff6b6b;
+    }
+    
+    /* Spec Table */
+    .spec-table {
+        margin-bottom: 20px;
+    }
+    
+    .spec-row {
+        display: flex;
+        padding: 12px 0;
+        border-bottom: 1px solid #f5f5f5;
+    }
+    
+    .spec-label {
+        flex: 0 0 120px;
+        color: #757575;
+        font-size: 14px;
+    }
+    
+    .spec-value {
+        flex: 1;
+        font-size: 14px;
+        color: #333;
+    }
+    
+    /* Seller Card */
+    .seller-card {
+        background: #f8f9fa;
+        border: 1px solid #e5e5e5;
+        border-radius: 8px;
+        padding: 15px;
+    }
+    
+    .seller-avatar {
+        width: 50px;
+        height: 50px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #ff6b6b, #ee5a6f);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 20px;
+        font-weight: bold;
+        flex-shrink: 0;
+    }
+    
+    .seller-stats-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+    }
+
+    /* Seller Header (improved) */
+    .seller-card .seller-header {
+        display: flex;
+        align-items: center;
+        margin-bottom: 15px;
+    }
+
+    /* Tombol Kunjungi Toko & Chat */
+    .seller-card .btn {
+        font-weight: 500;
+        transition: all 0.3s ease;
+    }
+
+    .seller-card .btn-outline-primary {
+        border-color: #667eea;
+        color: #667eea;
+    }
+
+    .seller-card .btn-outline-primary:hover {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border-color: #667eea;
+        color: white;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 8px rgba(102, 126, 234, 0.3);
+    }
+
+    .seller-card .btn-outline-success:hover {
+        background: #28a745;
+        border-color: #28a745;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 8px rgba(40, 167, 69, 0.3);
+    }
+
+    /* Stat Box Improved */
+    .stat-box {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 10px;
+        background: white;
+        border-radius: 6px;
+        transition: all 0.2s;
+    }
+
+    .stat-box:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+
+    .stat-value {
+        font-size: 16px;
+        font-weight: 600;
+        color: #333;
+        line-height: 1;
+    }
+
+    .stat-label {
+        font-size: 11px;
+        color: #757575;
+        line-height: 1;
+    }
+    
+    .stat-box {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px;
+        background: white;
+        border-radius: 6px;
+    }
+    
+    .stat-icon {
+        width: 32px;
+        height: 32px;
+        background: #fff5f5;
+        border-radius: 6px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #ff6b6b;
+        font-size: 14px;
+        flex-shrink: 0;
+    }
+    
+    /* Action Buttons */
+    .action-buttons {
+        display: grid;
+        grid-template-columns: 1fr 2fr;
+        gap: 12px;
+        margin-top: 20px;
+    }
+    
+    .btn-chat {
+        background: white;
+        border: 1px solid #ff6b6b;
+        color: #ff6b6b;
+        font-weight: 500;
+    }
+    
+    .btn-chat:hover {
+        background: #fff5f5;
+        border-color: #ff6b6b;
+        color: #ff6b6b;
+    }
+    
+    .btn-buy-now {
+        background: linear-gradient(135deg, #ff6b6b, #ee5a6f);
+        border: none;
+        color: white;
+        font-weight: 600;
+    }
+    
+    /* Share & Review Sections */
+    .share-section {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 15px 0;
+        border-top: 1px solid #f0f0f0;
+        margin-top: 20px;
+    }
+    
+    .share-btn {
+        width: 35px;
+        height: 35px;
+        border-radius: 50%;
+        border: 1px solid #e5e5e5;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: all 0.2s;
+        background: white;
+    }
+    
+    .share-btn:hover {
+        background: #f5f5f5;
+        transform: translateY(-2px);
+    }
+    
+    .description-section {
+        background: white;
+        border-radius: 8px;
+        padding: 20px;
+        margin-top: 20px;
+        box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+    }
+    
+    .section-title {
+        font-size: 18px;
+        font-weight: 600;
+        margin-bottom: 15px;
+        padding-bottom: 10px;
+        border-bottom: 1px solid #f0f0f0;
+    }
+    
+    .nav-tabs {
+        border-bottom: 2px solid #f0f0f0;
+    }
+    
+    .nav-tabs .nav-link {
+        border: none;
+        color: #666;
+        position: relative;
+    }
+    
+    .nav-tabs .nav-link.active {
+        color: #ff6b6b;
+        background: transparent;
+    }
+    
+    .nav-tabs .nav-link.active::after {
+        content: '';
+        position: absolute;
+        bottom: -2px;
+        left: 0;
+        right: 0;
+        height: 3px;
+        background: #ff6b6b;
+    }
+    
+    .review-avatar {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #ff6b6b, #ee5a6f);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-weight: bold;
+        font-size: 18px;
+    }
+    
+    .related-img {
+        height: 150px;
+        overflow: hidden;
+        background: #f5f5f5;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    
+    .related-img img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+    
+    .product-card-mini {
+        transition: all 0.2s;
+        border-radius: 8px;
+        overflow: hidden;
+    }
+    
+    .product-card-mini:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 4px 12px rgba(0,0,0,0.15) !important;
+    }
+
+    /* Gaya untuk varian yang stoknya kosong */
+    .color-option.out-of-stock, 
+    .storage-option.out-of-stock {
+        opacity: 0.5;
+        position: relative;
+        background-color: #f8f8f8 !important;
+        border-color: #ddd !important;
+    }
+
+    /* Kasih badge kecil "habis" di storage button */
+    .storage-option.out-of-stock::after {
+        content: '✗';
+        position: absolute;
+        top: -5px;
+        right: -5px;
+        background: #dc3545;
+        color: white;
+        width: 18px;
+        height: 18px;
+        border-radius: 50%;
+        font-size: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: bold;
+    }
+
+    .storage-option.out-of-stock:hover {
+        border-color: #ccc !important;
+        background: #f0f0f0 !important;
+    }
+
+    /* Watermark Stok Habis di Gambar Utama */
+    .main-image-container { position: relative; }
+    .out-of-stock-label {
+        position: absolute !important;
+        top: 50% !important;
+        left: 50% !important;
+        transform: translate(-50%, -50%) rotate(-15deg) !important;
+        background: rgba(239, 71, 111, 0.95) !important; /* Merah pekat */
+        color: white !important;
+        padding: 15px 35px !important;
+        font-weight: 800 !important;
+        font-size: 2rem !important;
+        border: 3px solid white !important;
+        border-radius: 8px !important;
+        z-index: 9999 !important; /* Angka paling tinggi agar tidak tertutup */
+        pointer-events: none !important;
+        white-space: nowrap !important;
+        display: none; /* Muncul lewat JavaScript */
+        box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+        text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+    }
+    
+    /* Style untuk teks HABIS merah */
+    #currentStock.stock-empty {
+        color: #dc3545 !important;
+        font-weight: 700 !important;
+        font-size: 14px !important;
+    }
+    
+    #mainImage {
+        transition: filter 0.3s ease, opacity 0.3s ease;
+    }
+
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translate(-50%, -50%) rotate(-15deg) scale(0.8); }
+        to { opacity: 1; transform: translate(-50%, -50%) rotate(-15deg) scale(1); }
+    }
+
+    #outOfStockLabel {
+        animation: fadeIn 0.3s ease-in;
+    }
+
+        #colorOptions .text-center {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        width: 50px; /* Lebar area per warna */
+    }
+
+    .color-option {
+        margin-bottom: 2px;
+    }
+
+    /* Transisi untuk gambar utama */
+    #mainImage {
+        transition: opacity 0.2s ease-in-out;
+    }
+
+    /* Toast Notification */
+    .toast-notification {
+        position: fixed;
+        top: 80px;
+        right: 20px;
+        background: white;
+        padding: 15px 20px;
+        border-radius: 8px;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        z-index: 9999;
+        transform: translateX(400px);
+        transition: transform 0.3s ease;
+        min-width: 300px;
+    }
+
+    .toast-notification.show {
+        transform: translateX(0);
+    }
+
+    .toast-content {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .toast-content i {
+        font-size: 24px;
+    }
+
+    .toast-success {
+        border-left: 4px solid #28a745;
+    }
+
+    .toast-success i {
+        color: #28a745;
+    }
+
+    .toast-error {
+        border-left: 4px solid #dc3545;
+    }
+
+    .toast-error i {
+        color: #dc3545;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container mt-3 mb-5">
+    <!-- Breadcrumb -->
+    <nav aria-label="breadcrumb" class="mb-3">
+        <ol class="breadcrumb mb-0">
+            <li class="breadcrumb-item"><a href="/" class="text-decoration-none"><i class="bi bi-house-fill"></i> Beranda</a></li>
+            <li class="breadcrumb-item"><a href="/?brand={{ product.brand }}" class="text-decoration-none">{{ product.brand }}</a></li>
+            <li class="breadcrumb-item active">{{ product.name }}</li>
+        </ol>
+    </nav>
+
+    <!-- Main Product Card -->
+    <div class="product-detail-wrapper mb-3">
+        <div class="row g-0">
+            <!-- LEFT: Images & Seller Info -->
+            <div class="col-lg-5 border-end pe-4">
+                <!-- Main Image -->
+                <div class="main-image-container mb-3" id="mainImageWrapper">
+                    <div id="outOfStockLabel" class="out-of-stock-label" style="display: none;">STOK HABIS</div>
+                    
+                    {% if all_images %}
+                        <img id="mainImage" src="{{ url_for('static', filename='uploads/' + all_images[0]) }}" alt="{{ product.name }}">
+                    {% else %}
+                        <i class="bi bi-image text-muted" style="font-size: 5rem;"></i>
+                    {% endif %}
+                </div>
+
+                <!-- Thumbnail Slider (REAL DATA) -->
+                {% if all_images|length > 1 %}
+                <div id="thumbSlider">
+                    {% for img in all_images %}
+                    <div class="thumb-box {% if loop.first %}active{% endif %}" onclick="changeImg(this, '{{ url_for('static', filename='uploads/' + img) }}')">
+                        <img src="{{ url_for('static', filename='uploads/' + img) }}" alt="Image {{ loop.index }}">
+                    </div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+
+                <div class="share-section">
+                    <span class="text-muted small">Bagikan:</span>
+                    <button class="share-btn" onclick="shareToFacebook()" title="Bagikan ke Facebook">
+                        <i class="bi bi-facebook text-primary"></i>
+                    </button>
+                    <button class="share-btn" onclick="shareToTwitter()" title="Bagikan ke Twitter">
+                        <i class="bi bi-twitter text-info"></i>
+                    </button>
+                    <button class="share-btn" onclick="copyLink()" title="Salin Tautan Produk">
+                        <i class="bi bi-link-45deg"></i>
+                    </button>
+                    <button class="share-btn" onclick="shareProduct()" title="Bagikan Produk">
+                        <i class="bi bi-share"></i> 
+                    </button>
+                </div>
+
+                <!-- Seller Card (REAL DATA) -->
+                <div class="seller-card mt-3">
+                    <div class="d-flex align-items-center mb-3">
+                        <div class="seller-avatar">
+                            {{ product.seller.username[0].upper() }}
+                        </div>
+                        <div class="flex-grow-1 ms-3">
+                            <div class="fw-semibold fs-6">{{ product.seller.username }}</div>
+                            <div class="text-muted small">
+                                <i class="bi bi-clock"></i> Bergabung {{ seller_stats.join_date_text }}
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Seller Stats (REAL DATA) -->
+                    <div class="seller-stats-grid mb-3">
+                        <div class="stat-box">
+                            <div class="stat-icon"><i class="bi bi-box-seam"></i></div>
+                            <div>
+                                <div class="stat-value">{{ seller_stats.total_products }}</div>
+                                <div class="stat-label">Produk</div>
+                            </div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="stat-icon"><i class="bi bi-star-fill"></i></div>
+                            <div>
+                                <div class="stat-value">{{ seller_stats.rating }}</div>
+                                <div class="stat-label">Rating</div>
+                            </div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="stat-icon"><i class="bi bi-check-circle"></i></div>
+                            <div>
+                                <div class="stat-value">{{ seller_stats.total_sold }}</div>
+                                <div class="stat-label">Terjual</div>
+                            </div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="stat-icon"><i class="bi bi-eye"></i></div>
+                            <div>
+                                <div class="stat-value">{{ seller_stats.total_reviews }}</div>
+                                <div class="stat-label">Ulasan</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- ✅ TAMBAHKAN TOMBOL KUNJUNGI TOKO & CHAT -->
+                    <div class="d-grid gap-2">
+                        <a href="{{ url_for('follow_seller', seller_id=product.seller_id) }}" 
+                        class="btn {% if current_user.id in product.seller.follower_list|map(attribute='follower_id') %}btn-secondary{% else %}btn-primary{% endif %} btn-sm fw-bold shadow-sm">
+                            {% if current_user.id in product.seller.follower_list|map(attribute='follower_id') %}
+                                <i class="bi bi-person-check-fill"></i> Mengikuti
+                            {% else %}
+                                <i class="bi bi-person-plus-fill"></i> Ikuti Toko
+                            {% endif %}
+                        </a>
+
+                        <div class="row g-2">
+                            <div class="col-6">
+                                <a href="{{ url_for('store_profile', seller_id=product.seller_id) }}" 
+                                class="btn btn-outline-primary btn-sm w-100">
+                                    <i class="bi bi-shop"></i> Toko
+                                </a>
+                            </div>
+                            <div class="col-6">
+                                <button class="btn btn-outline-success btn-sm w-100" onclick="chatSeller()">
+                                    <i class="bi bi-whatsapp"></i> Chat
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- RIGHT: Product Info -->
+            <div class="col-lg-7 ps-4">
+                <!-- Product Header -->
+                <div class="product-info-header">
+                    <h1 class="product-title">{{ product.name }}</h1>
+                    <div class="product-rating">
+                        <span class="rating-stars">
+                            <i class="bi bi-star-fill"></i>
+                            <i class="bi bi-star-fill"></i>
+                            <i class="bi bi-star-fill"></i>
+                            <i class="bi bi-star-fill"></i>
+                            <i class="bi bi-star-half"></i>
+                            <strong>{{ seller_stats.rating }}</strong>
+                        </span>
+                        <span class="text-muted">|</span>
+                        <span><strong>{{ seller_stats.total_reviews }}</strong> Penilaian</span>
+                        <span class="text-muted">|</span>
+                        <span><strong>{{ seller_stats.total_sold }}</strong> Terjual</span>
+                        <span class="text-muted">|</span>
+                        <span><strong>{{ product.view_count or 0 }}</strong> Dilihat</span>
+                    </div>
+                </div>
+
+                <!-- Price Section (REAL DATA) -->
+                <div class="product-price-section">
+                    {% if price_range.min != price_range.max %}
+                    <!-- Range harga kalau ada banyak varian -->
+                    <div class="d-flex align-items-center mb-2">
+                        <span class="original-price">Rp {{ "{:,.0f}".format((price_range.min * 1.15) | int).replace(',', '.') }}</span>
+                        <span class="discount-badge">15% OFF</span>
+                    </div>
+                    <div class="current-price" id="displayPrice">
+                        Rp {{ "{:,.0f}".format(price_range.min | int).replace(',', '.') }}
+                    </div>
+                    {% else %}
+                    <!-- Harga tunggal -->
+                    <div class="d-flex align-items-center mb-2">
+                        <span class="original-price">Rp {{ "{:,.0f}".format((product.price * 1.15) | int).replace(',', '.') }}</span>
+                        <span class="discount-badge">15% OFF</span>
+                    </div>
+                    <div class="current-price" id="displayPrice">
+                        Rp {{ "{:,.0f}".format(product.price | int).replace(',', '.') }}
+                    </div>
+                    {% endif %}
+                </div>
+
+                <!-- Voucher Section -->
+                <div class="voucher-section-large mb-3">
+                    <div class="d-flex align-items-center mb-3">
+                        <i class="bi bi-ticket-perforated-fill text-warning fs-5 me-2"></i>
+                        <strong style="font-size: 15px;">Voucher Toko</strong>
+                    </div>
+                    <div class="d-flex gap-2 flex-wrap">
+                        <div class="voucher-card">
+                            <div class="voucher-icon"><i class="bi bi-percent"></i></div>
+                            <div>
+                                <div class="voucher-title">Diskon 10%</div>
+                                <div class="voucher-subtitle">Min. belanja Rp 500rb</div>
+                            </div>
+                        </div>
+                        <div class="voucher-card">
+                            <div class="voucher-icon"><i class="bi bi-truck"></i></div>
+                            <div>
+                                <div class="voucher-title">Gratis Ongkir</div>
+                                <div class="voucher-subtitle">Khusus Surabaya</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Product Specs -->
+                <div class="spec-table">
+                    <div class="spec-row">
+                        <div class="spec-label">Brand</div>
+                        <div class="spec-value"><strong>{{ product.brand }}</strong></div>
+                    </div>
+                </div>
+                <div class="spec-table">
+                    <div class="spec-row">
+                        <div class="spec-label">Kondisi</div>
+                        <div class="spec-value">
+                            <span class="badge {% if product.condition == 'Baru' %}bg-success{% else %}bg-info{% endif %}">
+                                {{ product.condition }}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Color Selection (REAL DATA) -->
+                {% if colors %}
+                <div class="spec-table">
+                    <div class="spec-row">
+                        <div class="spec-label">Warna</div>
+                        <div class="spec-value">
+                            <div class="d-flex gap-3 flex-wrap" id="colorOptions">
+                                {% for color in colors %}
+                                <div class="text-center" style="width: 60px;"> <button class="color-option {% if loop.first %}active{% endif %}" 
+                                            data-color="{{ color.name }}" 
+                                            style="background-color: {{ color.code }} !important;" 
+                                            onclick="selectColor(this, '{{ color.name }}')">
+                                        <i class="bi bi-check text-white"></i>
+                                    </button>
+                                    <div class="small text-muted mt-1" style="font-size: 10px; line-height: 1;">{{ color.name }}</div>
+                                </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+
+                <!-- Storage Selection (REAL DATA) -->
+                {% if storages %}
+                <div class="spec-table">
+                    <div class="spec-row">
+                        <div class="spec-label">Storage</div>
+                        <div class="spec-value">
+                            <div class="d-flex gap-2 flex-wrap" id="storageOptions">
+                                {% for storage in storages %}
+                                <button class="storage-option {% if loop.first %}active{% endif %}" 
+                                        data-storage="{{ storage }}"
+                                        onclick="selectStorage(this, '{{ storage }}')">
+                                    {{ storage }} </button>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+                
+                <!-- Quantity Selector -->
+                <div class="mb-4">
+                    <div class="d-flex align-items-center gap-3">
+                        <span class="text-muted" style="font-size: 14px;">Kuantitas:</span>
+                        <div class="quantity-selector">
+                            <button type="button" class="qty-btn" onclick="decreaseQty()">
+                                <i class="bi bi-dash"></i>
+                            </button>
+                            <input type="number" id="quantity" value="1" min="1" max="{{ total_stock }}" readonly>
+                            <button type="button" class="qty-btn" onclick="increaseQty()">
+                                <i class="bi bi-plus"></i>
+                            </button>
+                        </div>
+                        <span class="text-muted small">Stok: <strong class="text-dark" id="currentStock">{{ total_stock }}</strong></span>
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="action-buttons">
+                    <button class="btn btn-chat btn-lg" onclick="chatSeller()">
+                        <i class="bi bi-chat-dots"></i> Chat
+                    </button>
+                    <button class="btn btn-buy-now btn-lg" onclick="addToCart('{{ product.id }}')">
+                        <i class="bi bi-cart-plus-fill"></i> Tambah ke Keranjang
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tabbed Content Section -->
+    <div class="description-section">
+        <!-- Tabs Navigation -->
+        <ul class="nav nav-tabs border-0" role="tablist">
+            <li class="nav-item" role="presentation">
+                <button class="nav-link active px-4 py-3 fw-semibold" id="detail-tab" data-bs-toggle="tab" data-bs-target="#detail-content" type="button">
+                    <i class="bi bi-card-text"></i> Detail Produk
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link px-4 py-3 fw-semibold" id="spec-tab" data-bs-toggle="tab" data-bs-target="#spec-content" type="button">
+                    <i class="bi bi-list-check"></i> Spesifikasi
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link px-4 py-3 fw-semibold" id="review-tab" data-bs-toggle="tab" data-bs-target="#review-content" type="button">
+                    <i class="bi bi-star-fill"></i> Ulasan ({{ seller_stats.total_reviews }})
+                </button>
+            </li>
+        </ul>
+
+        <!-- Tabs Content -->
+        <div class="tab-content p-4">
+            <!-- Detail Product Tab -->
+            <div class="tab-pane fade show active" id="detail-content">
+                <div class="description-content">
+                    {{ product.description | nl2br if product.description else 'Tidak ada deskripsi tambahan.' }}
+                </div>
+            </div>
+
+            <!-- Specification Tab (REAL DATA) -->
+            <div class="tab-pane fade" id="spec-content">
+                <table class="table table-borderless">
+                    <tbody>
+                        <tr>
+                            <td width="200" class="text-muted">Kategori</td>
+                            <td><strong>Handphone & Aksesoris > HP {{ 'Baru' if product.condition == 'Baru' else 'Bekas' }}</strong></td>
+                        </tr>
+                        <tr>
+                            <td class="text-muted">Merek</td>
+                            <td><strong>{{ product.brand }}</strong></td>
+                        </tr>
+                        <tr>
+                            <td class="text-muted">Kondisi</td>
+                            <td><strong>{{ product.condition }}</strong></td>
+                        </tr>
+                        
+                        <!-- Spesifikasi Teknis dari Database -->
+                        {% for key, value in specifications.items() %}
+                        <tr>
+                            <td class="text-muted">{{ key }}</td>
+                            <td>{{ value }}</td>
+                        </tr>
+                        {% endfor %}
+                        
+                        <tr>
+                            <td class="text-muted">Garansi</td>
+                            <td>{% if product.condition == 'Baru' %}Garansi resmi 1 tahun{% else %}Tidak ada garansi resmi (barang bekas){% endif %}</td>
+                        </tr>
+                        <tr>
+                            <td class="text-muted">Asal Pengiriman</td>
+                            <td>Surabaya, Jawa Timur</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Review Tab (Masih dummy, bisa dikembangkan nanti) -->
+            <div class="tab-pane fade" id="review-content">
+                <div class="mb-4">
+                    <div class="d-flex align-items-center gap-4 mb-4">
+                        <div class="text-center">
+                            <div style="font-size: 48px; font-weight: 700; color: #ff6b6b;">{{ seller_stats.rating }}</div>
+                            <div class="rating-stars mb-2">
+                                <i class="bi bi-star-fill"></i>
+                                <i class="bi bi-star-fill"></i>
+                                <i class="bi bi-star-fill"></i>
+                                <i class="bi bi-star-fill"></i>
+                                <i class="bi bi-star-half"></i>
+                            </div>
+                            <div class="text-muted small">{{ seller_stats.total_reviews }} penilaian</div>
+                        </div>
+                        <div class="flex-grow-1">
+                            <div class="d-flex align-items-center gap-2 mb-2">
+                                <span class="small">5 <i class="bi bi-star-fill text-warning"></i></span>
+                                <div class="progress flex-grow-1" style="height: 8px;">
+                                    <div class="progress-bar bg-warning" style="width: 75%"></div>
+                                </div>
+                                <span class="small text-muted">{{ (seller_stats.total_reviews * 0.75) | int }}</span>
+                            </div>
+                            <div class="d-flex align-items-center gap-2 mb-2">
+                                <span class="small">4 <i class="bi bi-star-fill text-warning"></i></span>
+                                <div class="progress flex-grow-1" style="height: 8px;">
+                                    <div class="progress-bar bg-warning" style="width: 20%"></div>
+                                </div>
+                                <span class="small text-muted">{{ (seller_stats.total_reviews * 0.20) | int }}</span>
+                            </div>
+                            <div class="d-flex align-items-center gap-2 mb-2">
+                                <span class="small">3 <i class="bi bi-star-fill text-warning"></i></span>
+                                <div class="progress flex-grow-1" style="height: 8px;">
+                                    <div class="progress-bar bg-warning" style="width: 5%"></div>
+                                </div>
+                                <span class="small text-muted">{{ (seller_stats.total_reviews * 0.05) | int }}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Review masih bisa dikembangkan nanti dengan sistem ulasan real -->
+                <div class="text-center text-muted py-4">
+                    <i class="bi bi-chat-square-text" style="font-size: 3rem;"></i>
+                    <p class="mt-3">Fitur ulasan sedang dikembangkan</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Related Products (REAL DATA dari Database) -->
+    {% if related_products %}
+    <div class="description-section mt-3">
+        <div class="section-title">
+            <i class="bi bi-grid-3x3-gap"></i> Produk Lain dari {{ product.seller.username }}
+        </div>
+        <div class="row g-3">
+            {% for related in related_products %}
+            <div class="col-6 col-md-4 col-lg-2">
+                <a href="/product/{{ related.id }}" class="text-decoration-none">
+                    <div class="card border-0 shadow-sm h-100 product-card-mini">
+                        <div class="related-img">
+                            {% if related.image %}
+                            <img src="{{ url_for('static', filename='uploads/' + related.image) }}" alt="{{ related.name }}">
+                            {% else %}
+                            <div class="d-flex align-items-center justify-content-center h-100 bg-light">
+                                <i class="bi bi-image text-muted"></i>
+                            </div>
+                            {% endif %}
+                        </div>
+                        <div class="card-body p-2">
+                            <div class="small text-truncate mb-1">{{ related.name }}</div>
+                            <div class="text-danger fw-bold" style="font-size: 14px;">
+                                Rp {{ "{:,.0f}".format(related.price | int).replace(',', '.') }}
+                            </div>
+                            <div class="text-muted" style="font-size: 11px;">
+                                <i class="bi bi-eye"></i> {{ related.view_count or 0 }}
+                            </div>
+                        </div>
+                    </div>
+                </a>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Similar Products (Brand yang sama) -->
+    {% if similar_products %}
+    <div class="description-section mt-3">
+        <div class="section-title">
+            <i class="bi bi-phone"></i> HP {{ product.brand }} Lainnya
+        </div>
+        <div class="row g-3">
+            {% for similar in similar_products %}
+            <div class="col-6 col-md-4 col-lg-2">
+                <a href="/product/{{ similar.id }}" class="text-decoration-none">
+                    <div class="card border-0 shadow-sm h-100 product-card-mini">
+                        <div class="related-img">
+                            {% if similar.image %}
+                            <img src="{{ url_for('static', filename='uploads/' + similar.image) }}" alt="{{ similar.name }}">
+                            {% else %}
+                            <div class="d-flex align-items-center justify-content-center h-100 bg-light">
+                                <i class="bi bi-image text-muted"></i>
+                            </div>
+                            {% endif %}
+                        </div>
+                        <div class="card-body p-2">
+                            <div class="small text-truncate mb-1">{{ similar.name }}</div>
+                            <div class="text-danger fw-bold" style="font-size: 14px;">
+                                Rp {{ "{:,.0f}".format(similar.price | int).replace(',', '.') }}
+                            </div>
+                            <div class="text-muted" style="font-size: 11px;">
+                                Terjual: {{ similar.total_stock or 0 }}
+                            </div>
+                        </div>
+                    </div>
+                </a>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+{% endblock %}
+
+<!-- ✅ JAVASCRIPT HARUS DI DALAM BLOCK extra_js DAN TAG <script>! -->
+
+{% block extra_js %}
+<script>
+const variantsData = {{ variants | tojson | safe }};
+const allGalleryImages = {{ all_images | tojson | safe }};
+
+let selectedColor = "{{ colors[0].name if colors else '' }}";
+let selectedStorage = "{{ storages[0].name if storages else '' }}";
+window.selectedVariantId = null;
+
+function formatRupiah(angka) {
+    return 'Rp ' + angka.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+}
+
+function updateUI() {
+    // 1. Cari data varian yang cocok dengan kombinasi Warna & Storage terpilih
+    const currentVariant = variantsData.find(v => 
+        v.color_name === selectedColor && v.storage === selectedStorage
+    );
+    
+    // Ambil semua element UI yang diperlukan
+    const priceEl = document.getElementById('displayPrice');
+    const stockEl = document.getElementById('currentStock');
+    const labelHabis = document.getElementById('outOfStockLabel');
+    const mainImg = document.getElementById('mainImage');
+    const btnCart = document.querySelector('.btn-buy-now');
+    const qtyInput = document.getElementById('quantity');
+
+    // 2. LOGIKA JIKA VARIAN TIDAK DITEMUKAN (Kombinasi Warna + Storage tidak ada di DB)
+    if (!currentVariant) {
+        console.warn('⚠️ Variant not found', {selectedColor, selectedStorage});
+        
+        if (labelHabis) labelHabis.style.display = 'block';
+        if (mainImg) {
+            mainImg.style.filter = 'grayscale(100%)';
+            mainImg.style.opacity = '0.6';
+        }
+        if (stockEl) {
+            stockEl.textContent = 'KOSONG';
+            stockEl.classList.add('text-danger');
+        }
+        if (btnCart) {
+            btnCart.disabled = true;
+            btnCart.innerHTML = '❌ Varian Tidak Tersedia';
+        }
+        window.selectedVariantId = null;
+    } 
+    else {
+        // 3. LOGIKA JIKA VARIAN DITEMUKAN
+        console.log('✅ Found variant:', currentVariant);
+        
+        // Update Harga dan ID Varian buat dikirim ke keranjang
+        if (priceEl) priceEl.textContent = formatRupiah(currentVariant.price);
+        window.selectedVariantId = currentVariant.id;
+
+        if (currentVariant.stock > 0) {
+            // --- KONDISI ADA STOK ---
+            if (labelHabis) labelHabis.style.display = 'none';
+            if (mainImg) {
+                mainImg.style.filter = 'none';
+                mainImg.style.opacity = '1';
+            }
+            if (stockEl) {
+                stockEl.textContent = currentVariant.stock;
+                stockEl.classList.remove('text-danger', 'stock-empty');
+                stockEl.classList.add('text-dark');
+            }
+            if (btnCart) {
+                btnCart.disabled = false;
+                btnCart.innerHTML = '<i class="bi bi-cart-plus-fill"></i> Tambah ke Keranjang';
+            }
+            if (qtyInput) {
+                qtyInput.max = currentVariant.stock;
+                // Jika input qty lebih besar dari stok baru, turunkan otomatis ke angka stok max
+                if(parseInt(qtyInput.value) > currentVariant.stock) qtyInput.value = currentVariant.stock;
+            }
+        } 
+        else {
+            // --- KONDISI STOK HABIS (0) ---
+            if (labelHabis) labelHabis.style.display = 'block';
+            if (mainImg) {
+                mainImg.style.filter = 'grayscale(100%)';
+                mainImg.style.opacity = '0.6';
+            }
+            if (stockEl) {
+                stockEl.textContent = 'HABIS';
+                stockEl.classList.add('text-danger', 'stock-empty');
+            }
+            if (btnCart) {
+                btnCart.disabled = true;
+                btnCart.innerHTML = '❌ Stok Varian Habis';
+            }
+            if (qtyInput) qtyInput.value = 1;
+        }
+    }
+
+    // 4. UPDATE VISUAL TOMBOL STORAGE (MENGATASI MASALAH TOMBOL KOSONG & SILANG)
+    document.querySelectorAll('.storage-option').forEach(btn => {
+        const sName = btn.getAttribute('data-storage');
+        
+        // Cari data varian untuk kombinasi warna yang sedang dipilih dan storage tombol ini
+        const checkV = variantsData.find(v => 
+            v.color_name === selectedColor && v.storage === sName
+        );
+        
+        // Buang class 'out-of-stock' agar tanda silang X hilang dari layar
+        btn.classList.remove('out-of-stock'); 
+        
+        if (!checkV) {
+            // Jika varian benar-benar tidak ada di database untuk warna ini, sembunyikan tombolnya
+            btn.style.display = 'none'; 
+        } else if (checkV.stock <= 0) {
+            // Jika stok kosong, tampilkan pudar tapi TETAP bisa diklik dan teks tetap terlihat
+            btn.style.display = 'block';
+            btn.style.opacity = '0.4'; 
+            btn.style.backgroundColor = '#f8f8f8';
+            btn.style.cursor = 'pointer'; 
+            btn.title = 'Stok untuk varian ini sedang kosong';
+        } else {
+            // Jika stok tersedia, tampilkan normal cerah
+            btn.style.display = 'block';
+            btn.style.opacity = '1';
+            btn.style.backgroundColor = '';
+            btn.style.cursor = 'pointer';
+            btn.title = 'Tersedia';
+        }
+    });
+    
+    console.log('✅ updateUI() completed successfully!');
+}
+
+function switchImageByColor(colorName) {
+    const mainImg = document.getElementById('mainImage');
+    if (!mainImg || !allGalleryImages) return;
+
+    const sanitizedColor = colorName.toLowerCase().replace(/\s+/g, '_');
+    const matchingImg = allGalleryImages.find(imgName => 
+        imgName.toLowerCase().includes(sanitizedColor)
+    );
+
+    if (matchingImg) {
+        mainImg.style.opacity = '0.3';
+        setTimeout(() => {
+            mainImg.src = `/static/uploads/${matchingImg}`;
+            mainImg.style.opacity = '1';
+        }, 150);
+        
+        // Update thumbnail active state
+        document.querySelectorAll('.thumb-box').forEach(box => {
+            const thumbImg = box.querySelector('img');
+            if (thumbImg && thumbImg.src.includes(matchingImg)) {
+                box.classList.add('active');
+            } else {
+                box.classList.remove('active');
+            }
+        });
+    }
+}
+
+function selectColor(el, name) {
+    selectedColor = name;
+    
+    // Update active state
+    document.querySelectorAll('.color-option').forEach(b => b.classList.remove('active'));
+    el.classList.add('active');
+    
+    // 🔥 AUTO SELECT STORAGE YANG ADA STOK
+    const availableStorage = variantsData.find(v => 
+        v.color_name === name && v.stock > 0
+    );
+    
+    if (availableStorage) {
+        selectedStorage = availableStorage.storage;
+        
+        // Update storage button active state
+        document.querySelectorAll('.storage-option').forEach(btn => {
+            if (btn.getAttribute('data-storage') === selectedStorage) {
+                btn.classList.add('active');
+            } else {
+                btn.classList.remove('active');
+            }
+        });
+    }
+    
+    switchImageByColor(name);
+    updateUI();
+}
+
+function selectStorage(el, name) {
+    // Jangan bisa klik kalau tombol disembunyikan/disabled
+    if (el.style.display === 'none') return;
+    
+    selectedStorage = name;
+    
+    // Update active state secara visual
+    document.querySelectorAll('.storage-option').forEach(b => b.classList.remove('active'));
+    el.classList.add('active');
+    
+    // Jalankan updateUI untuk sinkronisasi harga & stok
+    updateUI();
+}
+
+function increaseQty() {
+    const input = document.getElementById('quantity');
+    const max = parseInt(input.max);
+    const current = parseInt(input.value);
+    
+    if (max > 0 && current < max) {
+        input.value = current + 1;
+    }
+}
+
+function decreaseQty() {
+    const input = document.getElementById('quantity');
+    const current = parseInt(input.value);
+    
+    if (current > 1) {
+        input.value = current - 1;
+    }
+}
+
+function changeImg(element, imgSrc) {
+    const mainImg = document.getElementById('mainImage');
+    if (mainImg) {
+        mainImg.style.opacity = '0.3';
+        setTimeout(() => {
+            mainImg.src = imgSrc;
+            mainImg.style.opacity = '1';
+        }, 150);
+    }
+    
+    // Update thumbnail active
+    document.querySelectorAll('.thumb-box').forEach(t => t.classList.remove('active'));
+    element.classList.add('active');
+}
+
+function addToCart(productId) {
+    if (!window.selectedVariantId) {
+        showNotification('❌ Silakan pilih varian terlebih dahulu', 'error');
+        return;
+    }
+    
+    const currentVariant = variantsData.find(v => v.id === window.selectedVariantId);
+    if (!currentVariant || currentVariant.stock <= 0) {
+        showNotification('❌ Stok varian ini habis!', 'error');
+        return;
+    }
+    
+    const qty = parseInt(document.getElementById('quantity').value);
+    const btn = document.querySelector('.btn-buy-now');
+    const originalText = btn.innerHTML;
+
+    btn.disabled = true;
+    btn.innerHTML = '<i class="bi bi-hourglass-split"></i> Menambahkan...';
+
+    fetch(`/add-to-cart/${productId}?qty=${qty}&variant_id=${window.selectedVariantId}`)
+        .then(res => res.json())
+        .then(data => {
+            btn.disabled = false;
+            btn.innerHTML = originalText;
+            
+            if (data.status === 'success') {
+                // Cuma update badge, tanpa toast
+                updateCartBadge();
+            } else {
+                // Tetep kasih notif kalau error
+                showNotification('❌ ' + data.message, 'error');
+            }
+        })
+        .catch(err => {
+            btn.disabled = false;
+            btn.innerHTML = originalText;
+            showNotification('❌ Gagal menyambung ke server', 'error');
+        });
+}
+
+function showNotification(message, type = 'success') {
+    // Hapus notif lama kalau ada
+    const oldNotif = document.querySelector('.toast-notification');
+    if (oldNotif) oldNotif.remove();
+    
+    // Buat element notifikasi
+    const notif = document.createElement('div');
+    notif.className = 'toast-notification toast-' + type;
+    notif.innerHTML = `
+        <div class="toast-content">
+            <i class="bi ${type === 'success' ? 'bi-check-circle-fill' : 'bi-exclamation-circle-fill'}"></i>
+            <span>${message}</span>
+        </div>
+    `;
+    
+    document.body.appendChild(notif);
+    
+    // Animasi muncul
+    setTimeout(() => notif.classList.add('show'), 100);
+    
+    // Auto hide setelah 3 detik
+    setTimeout(() => {
+        notif.classList.remove('show');
+        setTimeout(() => notif.remove(), 300);
+    }, 3000);
+}
+
+// Fungsi Salin Link (Sudah Menggunakan SweetAlert2 Toast)
+function copyLink() {
+    navigator.clipboard.writeText(window.location.href);
+    Swal.fire({
+        icon: 'success',
+        title: 'Tautan Berhasil Disalin!',
+        text: 'Tautan produk sudah siap kamu bagikan, Puh.',
+        toast: true,
+        position: 'top-end',
+        showConfirmButton: false,
+        timer: 2500,
+        timerProgressBar: true,
+        background: '#ffffff',
+        iconColor: '#ff6b6b' 
+    });
+}
+
+// Fungsi Share ke Media Sosial dengan Notifikasi SweetAlert
+function shareToFacebook() {
+    window.open(`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(window.location.href)}`, '_blank');
+    Swal.fire({
+        icon: 'info',
+        title: 'Membuka Facebook...',
+        toast: true,
+        position: 'top-end',
+        timer: 1500,
+        showConfirmButton: false
+    });
+}
+
+function shareToTwitter() {
+    window.open(`https://twitter.com/intent/tweet?url=${encodeURIComponent(window.location.href)}`, '_blank');
+    Swal.fire({
+        icon: 'info',
+        title: 'Membuka Twitter...',
+        toast: true,
+        position: 'top-end',
+        timer: 1500,
+        showConfirmButton: false
+    });
+}
+
+async function shareProduct() {
+    // Data yang akan dibagikan
+    const shareData = {
+        title: "{{ product.name }}",
+        text: "Cek HP Bekas keren ini: {{ product.name }} di Marketplace kami!",
+        url: window.location.href
+    };
+
+    try {
+        // Cek apakah browser mendukung fitur share sistem (Web Share API)
+        if (navigator.share) {
+            await navigator.share(shareData);
+            console.log('Berhasil dibagikan menggunakan menu sistem');
+        } else {
+            // FALLBACK: Jika dibuka di Browser PC yang tidak dukung Share API, 
+            // maka otomatis Salin Link saja pakai SweetAlert2 yang sudah kita buat.
+            navigator.clipboard.writeText(window.location.href);
+            Swal.fire({
+                icon: 'success',
+                title: 'Link Berhasil Disalin!',
+                text: 'Browser kamu tidak mendukung share sistem, tautan otomatis disalin ke clipboard.',
+                toast: true,
+                position: 'top-end',
+                showConfirmButton: false,
+                timer: 3000,
+                timerProgressBar: true,
+                iconColor: '#ff6b6b'
+            });
+        }
+    } catch (err) {
+        console.log('User membatalkan share atau terjadi error:', err);
+    }
+}
+function chatSeller() {
+    const phone = '628123456789'; // Ganti dengan nomor WA penjual
+    const msg = encodeURIComponent(`Halo, saya tertarik dengan {{ product.name }} (${selectedColor}, ${selectedStorage})`);
+    window.open(`https://wa.me/${phone}?text=${msg}`, '_blank');
+}
+
+// 🔥 INIT saat page load
+document.addEventListener('DOMContentLoaded', () => {
+    updateUI();
+    if (selectedColor) switchImageByColor(selectedColor);
+});
+</script>
+{% endblock %}

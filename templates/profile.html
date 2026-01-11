@@ -1,0 +1,1316 @@
+{% extends "base.html" %}
+
+{% block title %}Profil Saya - HP Bekas{% endblock %}
+
+{% block content %}
+<script type="text/javascript"
+  src="https://app.sandbox.midtrans.com/snap/snap.js"
+  data-client-key="Mid-client-lwqtLrnUOVZyKmza"></script>
+<div class="container py-4">
+    <!-- HEADER PROFILE CARD -->
+    <div class="card border-0 shadow-sm mb-4" style="border-radius: 15px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+        <div class="card-body p-4 text-white">
+            <div class="row align-items-center">
+                <div class="col-auto">
+                    <div class="position-relative">
+                        <img src="https://ui-avatars.com/api/?name={{ user.username }}&size=100&background=fff&color=667eea" 
+                             class="rounded-circle border border-3 border-white shadow" alt="Avatar" width="100" height="100">
+                        <button class="btn btn-light btn-sm rounded-circle position-absolute" 
+                                style="bottom: 0; right: 0; width: 32px; height: 32px; padding: 0;">
+                            <i class="bi bi-camera-fill"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="col">
+                    <h4 class="fw-bold mb-1">{{ user.username }}</h4>
+                    <p class="mb-2 opacity-75">{{ user.email }}</p>
+                    <span class="badge bg-white text-primary px-3 py-1 rounded-pill me-2">
+                        <i class="bi bi-shield-check"></i> {{ user.role|upper }}
+                    </span>
+                    <span class="badge bg-warning text-dark px-3 py-1 rounded-pill">
+                        <i class="bi bi-trophy-fill"></i> Bronze Member
+                    </span>
+                </div>
+                <div class="col-auto text-end">
+                    <div class="d-flex gap-2 justify-content-end">
+                        <div class="bg-white bg-opacity-10 backdrop-blur p-3 rounded-3 text-center" 
+                             style="min-width: 100px; flex: 1 1 0;">
+                            <h5 class="fw-bold mb-0 text-white">{{ order_count }}</h5>
+                            <small class="opacity-75 text-white">Pesanan</small>
+                        </div>
+                        
+                        <div class="bg-white bg-opacity-10 backdrop-blur p-3 rounded-3 text-center" 
+                             style="min-width: 100px; flex: 1 1 0;">
+                            <h5 class="fw-bold mb-0 text-white">{{ current_user.carts|length }}</h5>
+                            <small class="opacity-75 text-white">Keranjang</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MAIN CONTENT WITH SIDEBAR -->
+    <div class="row">
+        <!-- SIDEBAR KIRI -->
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm" style="border-radius: 15px;">
+                <div class="list-group list-group-flush">
+                    <!-- Akun & Profil -->
+                    <div class="px-3 py-2 bg-light">
+                        <small class="text-muted fw-semibold">AKUN SAYA</small>
+                    </div>
+                    <a href="#" onclick="showTab('profil')" class="list-group-item list-group-item-action border-0 menu-item active" data-tab="profil">
+                        <i class="bi bi-person-circle me-2"></i> Profil Saya
+                    </a>
+                    <a href="#" onclick="showTab('alamat')" class="list-group-item list-group-item-action border-0 menu-item" data-tab="alamat">
+                        <i class="bi bi-geo-alt me-2"></i> Alamat
+                    </a>
+                    <a href="#" onclick="showTab('password')" class="list-group-item list-group-item-action border-0 menu-item" data-tab="password">
+                        <i class="bi bi-key me-2"></i> Ubah Password
+                    </a>
+
+                    <!-- Transaksi -->
+                    <div class="px-3 py-2 bg-light">
+                        <small class="text-muted fw-semibold">TRANSAKSI</small>
+                    </div>
+                    <a href="#" onclick="showTab('riwayat')" class="list-group-item list-group-item-action border-0 menu-item" data-tab="riwayat">
+                        <i class="bi bi-clock-history me-2"></i> Riwayat Pesanan
+                    </a>
+                    <a href="#" onclick="showTab('saldo')" class="list-group-item list-group-item-action border-0 menu-item" data-tab="saldo">
+                        <i class="bi bi-wallet2 me-2"></i> Saldo Saya
+                    </a>
+                    <a href="#" onclick="showTab('voucher')" class="list-group-item list-group-item-action border-0 menu-item" data-tab="voucher">
+                        <i class="bi bi-ticket-perforated me-2"></i> Voucher
+                    </a>
+
+                    <!-- Pengaturan -->
+                    <div class="px-3 py-2 bg-light">
+                        <small class="text-muted fw-semibold">PENGATURAN</small>
+                    </div>
+                    <a href="#" onclick="showTab('notifikasi')" class="list-group-item list-group-item-action border-0 menu-item" data-tab="notifikasi">
+                        <i class="bi bi-bell me-2"></i> Notifikasi
+                    </a>
+                    <a href="#" onclick="showTab('privasi')" class="list-group-item list-group-item-action border-0 menu-item" data-tab="privasi">
+                        <i class="bi bi-shield-lock me-2"></i> Privasi & Keamanan
+                    </a>
+
+                    <!-- Dashboard Penjual (jika seller) -->
+                    {% if user.role == 'penjual' and user.seller_status == 'approved' %}
+                    <div class="px-3 py-2 bg-light">
+                        <small class="text-muted fw-semibold">PENJUAL</small>
+                    </div>
+                    <a href="/seller/dashboard" class="list-group-item list-group-item-action border-0">
+                        <i class="bi bi-shop me-2 text-success"></i> Dashboard Penjual
+                    </a>
+                    {% endif %}
+
+                    <!-- Logout -->
+                    <a href="/logout" class="list-group-item list-group-item-action border-0 text-danger">
+                        <i class="bi bi-box-arrow-right me-2"></i> Logout
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- KONTEN KANAN -->
+        <div class="col-md-9">
+            <!-- TAB: PROFIL -->
+            <div id="tab-profil" class="tab-pane active">
+                <div class="card border-0 shadow-sm" style="border-radius: 15px;">
+                    <div class="card-body p-4">
+                        <h5 class="fw-bold mb-4">Informasi Profil</h5>
+                        
+                        <div class="row mb-3">
+                            <label class="col-md-3 col-form-label fw-semibold">Username</label>
+                            <div class="col-md-9">
+                                <input type="text" class="form-control" value="{{ user.username }}" readonly>
+                            </div>
+                        </div>
+
+                        <div class="row mb-3">
+                            <label class="col-md-3 col-form-label fw-semibold">Email</label>
+                            <div class="col-md-9">
+                                <div class="input-group">
+                                    <input type="email" class="form-control" value="{{ user.email }}" readonly>
+                                    <button class="btn btn-outline-primary">Verifikasi</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row mb-4">
+                            <label class="col-md-3 col-form-label fw-semibold">Nomor HP</label>
+                            <div class="col-md-9">
+                                <input type="text" class="form-control" placeholder="+62 XXX XXXX XXXX">
+                            </div>
+                        </div>
+
+                        <hr class="my-4">
+
+                        <h6 class="fw-bold mb-3">Status Penjual</h6>
+                        {% if user.seller_status == 'none' %}
+                            <div class="alert alert-info mb-3">
+                                <i class="bi bi-info-circle me-2"></i>
+                                Belum terdaftar sebagai penjual
+                            </div>
+                            <button onclick="prosesPengajuan()" id="btn-apply" class="btn btn-primary">
+                                <i class="bi bi-shop me-2"></i> Daftar Sebagai Penjual
+                            </button>
+                        {% elif user.seller_status == 'pending' %}
+                            <div class="alert alert-warning">
+                                <i class="bi bi-hourglass-split me-2"></i>
+                                Pengajuan sedang diproses admin
+                            </div>
+                        {% elif user.seller_status == 'approved' %}
+                            <div class="alert alert-success">
+                                <i class="bi bi-check-circle me-2"></i>
+                                Anda adalah penjual terverifikasi
+                            </div>
+                            <a href="/seller/dashboard" class="btn btn-success">
+                                <i class="bi bi-speedometer2 me-2"></i> Buka Dashboard Penjual
+                            </a>
+                        {% elif user.seller_status == 'rejected' %}
+                            <div class="alert alert-danger mb-3">
+                                <i class="bi bi-x-circle me-2"></i>
+                                Pengajuan ditolak oleh admin
+                            </div>
+                            <button onclick="prosesPengajuan()" class="btn btn-danger">
+                                <i class="bi bi-arrow-repeat me-2"></i> Ajukan Ulang
+                            </button>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB: ALAMAT -->
+            <div id="tab-alamat" class="tab-pane">
+                <div class="card border-0 shadow-sm" style="border-radius: 15px;">
+                    <div class="card-body p-4">
+                        <div class="d-flex justify-content-between align-items-center mb-4">
+                            <h5 class="fw-bold mb-0">
+                                <i class="bi bi-geo-alt-fill me-2 text-primary"></i>Alamat Pengiriman
+                            </h5>
+                            <button class="btn btn-primary px-4 shadow-sm" onclick="openAddressModal()" style="border-radius: 10px;">
+                                <i class="bi bi-plus-circle me-2"></i>Tambah Alamat
+                            </button>
+                        </div>
+
+                        <!-- Loading State -->
+                        <div id="loading-addresses" class="text-center py-5" style="display:none;">
+                            <div class="spinner-border text-primary" role="status">
+                                <span class="visually-hidden">Loading...</span>
+                            </div>
+                        </div>
+
+                        <!-- Address Cards Container -->
+                        <div id="address-list" class="row g-3"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB: RIWAYAT PESANAN -->
+            <div id="tab-riwayat" class="tab-pane">
+                <div class="card border-0 shadow-sm" style="border-radius: 15px;">
+                    <div class="card-body p-4">
+                        <h5 class="fw-bold mb-4">
+                            <i class="bi bi-clock-history me-2"></i>Riwayat Pesanan
+                        </h5>
+
+                        <!-- Filter -->
+                        <div class="btn-group mb-4" role="group">
+                            <button type="button" class="btn btn-outline-primary active" onclick="filterOrders('all')">
+                                Semua <span id="badge-all" class="badge bg-primary ms-1">0</span>
+                            </button>
+                            <button type="button" class="btn btn-outline-warning" onclick="filterOrders('pending')">
+                                Belum Bayar <span id="badge-pending" class="badge bg-warning text-dark ms-1">0</span>
+                            </button>
+                            <button type="button" class="btn btn-outline-success" onclick="filterOrders('paid')">
+                                Selesai <span id="badge-paid" class="badge bg-success ms-1">0</span>
+                            </button>
+                        </div>
+
+                        <!-- Loading State -->
+                        <div id="loading-orders" class="text-center py-5">
+                            <div class="spinner-border text-primary" role="status">
+                                <span class="visually-hidden">Loading...</span>
+                            </div>
+                        </div>
+
+                        <!-- Empty State -->
+                        <div id="empty-orders" class="text-center py-5" style="display: none;">
+                            <i class="bi bi-inbox text-muted" style="font-size: 4rem;"></i>
+                            <p class="text-muted mt-3">Belum ada riwayat pesanan</p>
+                        </div>
+
+                        <!-- Orders List -->
+                        <div id="orders-list"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB: SALDO -->
+            <div id="tab-saldo" class="tab-pane">
+                <div class="card border-0 shadow-sm mb-3" style="border-radius: 15px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                    <div class="card-body p-4 text-white">
+                        <small class="opacity-75">Saldo Tersedia</small>
+                        <h2 class="fw-bold mb-0">Rp 0</h2>
+                    </div>
+                </div>
+
+                <div class="row g-3 mb-4">
+                    <div class="col-6">
+                        <button class="btn btn-primary w-100 py-3">
+                            <i class="bi bi-plus-circle d-block fs-4 mb-1"></i>
+                            Top Up
+                        </button>
+                    </div>
+                    <div class="col-6">
+                        <button class="btn btn-outline-primary w-100 py-3">
+                            <i class="bi bi-arrow-down-circle d-block fs-4 mb-1"></i>
+                            Tarik Saldo
+                        </button>
+                    </div>
+                </div>
+
+                <div class="card border-0 shadow-sm" style="border-radius: 15px;">
+                    <div class="card-body p-4">
+                        <h6 class="fw-bold mb-3">Riwayat Transaksi Saldo</h6>
+                        <div class="text-center py-4">
+                            <i class="bi bi-wallet2 text-muted" style="font-size: 3rem;"></i>
+                            <p class="text-muted mt-2 mb-0">Belum ada transaksi</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB: VOUCHER -->
+            <div id="tab-voucher" class="tab-pane">
+                <div class="card border-0 shadow-sm" style="border-radius: 15px;">
+                    <div class="card-body p-4">
+                        <div class="d-flex justify-content-between align-items-center mb-4">
+                            <h5 class="fw-bold mb-0">
+                                <i class="bi bi-ticket-perforated-fill me-2 text-danger"></i>Dompet Voucher
+                            </h5>
+                            <span class="badge bg-light text-dark border shadow-sm px-3 py-2 rounded-pill">
+                                {{ vouchers|length }} Jenis Voucher
+                            </span>
+                        </div>
+
+                        {% if available_vouchers %}
+                        <div class="row g-4">
+                            {% for v in available_vouchers %}
+                            <div class="col-md-6">
+                                <div class="voucher-card-pembeli p-0 border-0 shadow-sm position-relative overflow-visible" 
+                                     style="border-radius: 15px; background: #fff; border: 1px solid #eee !important;">
+                                    
+                                    <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger border border-3 border-white shadow" 
+                                          style="z-index: 10; font-size: 0.9rem; padding: 0.5em 0.7em;">
+                                        {{ v.jumlah_stok }}x
+                                    </span>
+                                    
+                                    <div class="row g-0">
+                                        <div class="col-4 d-flex align-items-center justify-content-center text-white position-relative" 
+                                             style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); min-height: 120px; border-radius: 15px 0 0 15px;">
+                                            <div class="text-center">
+                                                <i class="bi bi-stars fs-1"></i>
+                                                <div class="small fw-bold mt-1">Sakti</div>
+                                            </div>
+                                            <div style="position: absolute; width: 16px; height: 16px; background: #fff; border-radius: 50%; right: -8px; top: -8px;"></div>
+                                            <div style="position: absolute; width: 16px; height: 16px; background: #fff; border-radius: 50%; right: -8px; bottom: -8px;"></div>
+                                        </div>
+                                        
+                                        <div class="col-8 p-3">
+                                            <div class="mb-1">
+                                                <h6 class="fw-bold mb-0 text-primary" style="font-size: 1.1rem;">Rp {{ v.discount_value | rupiah }}</h6>
+                                                <small class="text-muted fw-bold text-uppercase" style="letter-spacing: 1px;">{{ v.code }}</small>
+                                            </div>
+                                            
+                                            <div class="my-2">
+                                                <div class="text-muted" style="font-size: 0.75rem;">
+                                                    <i class="bi bi-cart-check me-1"></i>Min. Blj: Rp {{ v.min_purchase | rupiah }}
+                                                </div>
+                                                <div class="text-danger fw-semibold" style="font-size: 0.75rem;">
+                                                    <i class="bi bi-clock-history me-1"></i>Exp: {{ v.expired_at.strftime('%d %b %Y') }}
+                                                </div>
+                                            </div>
+                                            
+                                            <button class="btn btn-sm btn-primary w-100 rounded-pill shadow-sm" 
+                                                    onclick="copyVoucherCode('{{ v.code }}', this)">
+                                                <i class="bi bi-clipboard-check me-1"></i>Salin Kode
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                        {% else %}
+                        <div class="text-center py-5">
+                            <div class="mb-3">
+                                <i class="bi bi-ticket-detailed text-light" style="font-size: 5rem;"></i>
+                            </div>
+                            <h6 class="text-muted">Dompet vuchermu masih kosong, Puh.</h6>
+                            <p class="small text-muted mb-4">Ikuti toko favoritmu untuk mendapatkan kiriman voucher eksklusif!</p>
+                            <a href="/" class="btn btn-primary px-4 rounded-pill">Mulai Belanja</a>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB: PASSWORD -->
+            <div id="tab-password" class="tab-pane">
+                <div class="card border-0 shadow-sm" style="border-radius: 15px;">
+                    <div class="card-body p-4">
+                        <h5 class="fw-bold mb-4">Ubah Password</h5>
+                        <p class="text-muted mb-4">Untuk keamanan akun, silakan ubah password secara berkala</p>
+                        <a href="/reset-password" class="btn btn-primary">
+                            <i class="bi bi-arrow-right-circle me-2"></i> Pergi ke Reset Password
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB: NOTIFIKASI -->
+            <div id="tab-notifikasi" class="tab-pane">
+                <div class="card border-0 shadow-sm" style="border-radius: 15px;">
+                    <div class="card-body p-4">
+                        <h5 class="fw-bold mb-4">Pengaturan Notifikasi</h5>
+                        
+                        <div class="form-check form-switch mb-3 p-3 bg-light rounded">
+                            <input class="form-check-input" type="checkbox" checked>
+                            <label class="form-check-label ms-2">
+                                <strong>Notifikasi Pesanan</strong>
+                                <p class="text-muted small mb-0">Update status pesanan</p>
+                            </label>
+                        </div>
+
+                        <div class="form-check form-switch mb-3 p-3 bg-light rounded">
+                            <input class="form-check-input" type="checkbox" checked>
+                            <label class="form-check-label ms-2">
+                                <strong>Notifikasi Promo</strong>
+                                <p class="text-muted small mb-0">Info promo dan diskon</p>
+                            </label>
+                        </div>
+
+                        <div class="form-check form-switch mb-3 p-3 bg-light rounded">
+                            <input class="form-check-input" type="checkbox">
+                            <label class="form-check-label ms-2">
+                                <strong>Notifikasi Chat</strong>
+                                <p class="text-muted small mb-0">Pemberitahuan pesan baru</p>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB: PRIVASI -->
+            <div id="tab-privasi" class="tab-pane">
+                <div class="card border-0 shadow-sm mb-3" style="border-radius: 15px;">
+                    <div class="card-body p-4">
+                        <h5 class="fw-bold mb-4">Pengaturan Privasi</h5>
+                        
+                        <div class="form-check form-switch mb-3 p-3 bg-light rounded">
+                            <input class="form-check-input" type="checkbox" checked>
+                            <label class="form-check-label ms-2">
+                                <strong>Profil Publik</strong>
+                                <p class="text-muted small mb-0">Tampilkan profil di pencarian</p>
+                            </label>
+                        </div>
+
+                        <div class="form-check form-switch mb-3 p-3 bg-light rounded">
+                            <input class="form-check-input" type="checkbox" checked>
+                            <label class="form-check-label ms-2">
+                                <strong>Status Online</strong>
+                                <p class="text-muted small mb-0">Perlihatkan status online</p>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- DANGER ZONE -->
+                <div class="card border-danger shadow-sm" style="border-radius: 15px;">
+                    <div class="card-header bg-danger text-white">
+                        <h6 class="mb-0"><i class="bi bi-exclamation-triangle me-2"></i> Zona Berbahaya</h6>
+                    </div>
+                    <div class="card-body p-4">
+                        <h6 class="fw-bold text-danger mb-2">Hapus Akun Permanen</h6>
+                        <p class="text-muted small mb-3">
+                            Tindakan ini tidak dapat dibatalkan. Semua data akan dihapus.
+                        </p>
+                        <button onclick="konfirmasiHapusAkun()" class="btn btn-danger">
+                            <i class="bi bi-trash me-2"></i> Ajukan Penghapusan Akun
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL TAMBAH/EDIT ALAMAT -->
+<div class="modal fade" id="addressModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content border-0 shadow-lg" style="border-radius: 15px;">
+            <div class="modal-header border-0 pb-0">
+                <h5 class="modal-title fw-bold">
+                    <i class="bi bi-geo-alt-fill me-2 text-primary"></i>
+                    <span id="addressModalTitle">Tambah Alamat Baru</span>
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-4">
+                <form id="addressForm">
+                    <input type="hidden" id="addressId" value="">
+                    
+                    <div class="row g-3">
+                        <!-- Label Alamat -->
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">
+                                <i class="bi bi-tag me-1"></i>Label Alamat
+                            </label>
+                            <select class="form-select" id="addrLabel" required>
+                                <option value="Rumah">� Rumah</option>
+                                <option value="Kantor">� Kantor</option>
+                                <option value="Apartemen">�️ Apartemen</option>
+                                <option value="Kos">�️ Kos</option>
+                            </select>
+                        </div>
+
+                        <!-- Nama Penerima -->
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">
+                                <i class="bi bi-person me-1"></i>Nama Penerima
+                            </label>
+                            <input type="text" class="form-control" id="addrName" placeholder="Nama lengkap penerima" required>
+                        </div>
+
+                        <!-- Nomor HP -->
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">
+                                <i class="bi bi-telephone me-1"></i>Nomor HP
+                            </label>
+                            <input type="tel" class="form-control" id="addrPhone" placeholder="08xxxxxxxxxx" required>
+                        </div>
+
+                        <!-- Kota -->
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">
+                                <i class="bi bi-building me-1"></i>Kota/Kabupaten
+                            </label>
+                            <input type="text" class="form-control" id="addrCity" placeholder="Contoh: Jakarta Selatan" required>
+                        </div>
+
+                        <!-- Alamat Lengkap -->
+                        <div class="col-12">
+                            <label class="form-label fw-semibold">
+                                <i class="bi bi-map me-1"></i>Alamat Lengkap
+                            </label>
+                            <textarea class="form-control" id="addrFull" rows="3" 
+                                      placeholder="Jalan, RT/RW, Kelurahan, Kecamatan..." required></textarea>
+                        </div>
+
+                        <!-- Kode Pos -->
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">
+                                <i class="bi bi-mailbox me-1"></i>Kode Pos
+                            </label>
+                            <input type="text" class="form-control" id="addrZip" placeholder="12345">
+                        </div>
+
+                        <!-- Set sebagai utama -->
+                        <div class="col-12">
+                            <div class="form-check form-switch p-3 bg-light rounded">
+                                <input class="form-check-input" type="checkbox" id="addrDefault">
+                                <label class="form-check-label ms-2">
+                                    <strong>Jadikan Alamat Utama</strong>
+                                    <p class="text-muted small mb-0">Alamat ini akan digunakan secara default</p>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer border-0 p-3">
+                <button type="button" class="btn btn-light px-4" data-bs-dismiss="modal">Batal</button>
+                <button type="button" onclick="saveAddress()" class="btn btn-primary px-4 fw-bold">
+                    <i class="bi bi-check-circle me-2"></i>Simpan Alamat
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL REVIEW -->
+<div class="modal fade" id="reviewModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg" style="border-radius: 15px;">
+            <div class="modal-header border-0 pb-0">
+                <h5 class="modal-title fw-bold">Nilai Produk</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body text-center">
+                <p id="reviewProductName" class="text-muted mb-3"></p>
+                
+                <div class="rating-stars mb-4" style="font-size: 2.5rem; color: #ff6b6b; cursor: pointer;">
+                    <i class="bi bi-star star-item" data-value="1"></i>
+                    <i class="bi bi-star star-item" data-value="2"></i>
+                    <i class="bi bi-star star-item" data-value="3"></i>
+                    <i class="bi bi-star star-item" data-value="4"></i>
+                    <i class="bi bi-star star-item" data-value="5"></i>
+                </div>
+                
+                <input type="hidden" id="ratingValue" value="0">
+                <input type="hidden" id="reviewOrderId" value="">
+
+                <div class="form-group text-start">
+                    <label class="small fw-bold text-muted mb-2">Ulasan Kamu</label>
+                    <textarea id="reviewComment" class="form-control border-0 bg-light" rows="4" 
+                              placeholder="Ceritakan pengalamanmu belanja di sini, Puh..." style="border-radius: 10px;"></textarea>
+                </div>
+            </div>
+            <div class="modal-footer border-0 p-3">
+                <button type="button" class="btn btn-light px-4" data-bs-dismiss="modal">Nanti Saja</button>
+                <button type="button" onclick="submitReview()" class="btn btn-danger px-4 fw-bold">Kirim Nilai</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script>
+let allOrders = [];
+let currentFilter = 'all';
+let addressModal, reviewModal;
+
+document.addEventListener('DOMContentLoaded', function() {
+    addressModal = new bootstrap.Modal(document.getElementById('addressModal'));
+    reviewModal = new bootstrap.Modal(document.getElementById('reviewModal'));
+    initStarRating();
+    
+    const urlParams = new URLSearchParams(window.location.search);
+    const initialTab = urlParams.get('tab') || 'profil';
+    showTab(initialTab);
+});
+
+function showTab(tabName) {
+    event?.preventDefault();
+    
+    document.querySelectorAll('.tab-pane').forEach(tab => tab.classList.remove('active'));
+    document.querySelectorAll('.menu-item').forEach(item => item.classList.remove('active'));
+    
+    const targetTab = document.getElementById('tab-' + tabName);
+    if (targetTab) targetTab.classList.add('active');
+
+    const targetMenu = document.querySelector(`[data-tab="${tabName}"]`);
+    if (targetMenu) targetMenu.classList.add('active');
+
+    if (tabName === 'riwayat') loadOrders();
+    else if (tabName === 'alamat') loadAddresses();
+
+    const newurl = window.location.protocol + "//" + window.location.host + window.location.pathname + '?tab=' + tabName;
+    window.history.pushState({path:newurl},'',newurl);
+}
+
+// FUNGSI ALAMAT
+function openAddressModal(addressId = null) {
+    if (addressId) {
+        document.getElementById('addressModalTitle').textContent = 'Edit Alamat';
+        document.getElementById('addressId').value = addressId;
+        
+        // FIX: Cari alamat dari list yang sudah di-load
+        fetch('/api/address/get')
+            .then(res => res.json())
+            .then(data => {
+                if (data.status === 'success') {
+                    const addr = data.addresses.find(a => a.id === addressId);
+                    if (addr) {
+                        document.getElementById('addrLabel').value = addr.label;
+                        document.getElementById('addrName').value = addr.recipient_name;
+                        document.getElementById('addrPhone').value = addr.phone;
+                        document.getElementById('addrCity').value = addr.city;
+                        document.getElementById('addrFull').value = addr.full_address;
+                        document.getElementById('addrZip').value = addr.postal_code || '';
+                        document.getElementById('addrDefault').checked = addr.is_default;
+                    }
+                }
+            })
+            .catch(err => {
+                console.error('Error loading address:', err);
+                Swal.fire('Error', 'Gagal memuat data alamat', 'error');
+            });
+    } else {
+        document.getElementById('addressModalTitle').textContent = 'Tambah Alamat Baru';
+        document.getElementById('addressId').value = '';
+        document.getElementById('addressForm').reset();
+    }
+    
+    addressModal.show();
+}
+
+function loadAddresses() {
+    const loading = document.getElementById('loading-addresses');
+    const list = document.getElementById('address-list');
+    
+    loading.style.display = 'block';
+    list.innerHTML = '';
+
+    fetch('/api/address/get')
+        .then(res => res.json())
+        .then(data => {
+            loading.style.display = 'none';
+            
+            if (!data.addresses || data.addresses.length === 0) {
+                list.innerHTML = `
+                    <div class="col-12">
+                        <div class="text-center py-5">
+                            <i class="bi bi-geo-alt text-muted" style="font-size: 4rem;"></i>
+                            <p class="text-muted mt-3 mb-0">Belum ada alamat tersimpan</p>
+                            <small class="text-muted">Klik tombol "Tambah Alamat" untuk menambahkan</small>
+                        </div>
+                    </div>`;
+                return;
+            }
+            
+            data.addresses.forEach(addr => {
+                const isDefault = addr.is_default;
+                const card = `
+                    <div class="col-md-6">
+                        <div class="card h-100 shadow-sm address-card ${isDefault ? 'border-primary' : ''}" 
+                             style="border-radius: 15px; border-width: 2px;">
+                            <div class="card-body p-4">
+                                <div class="d-flex justify-content-between align-items-start mb-3">
+                                    <span class="badge ${isDefault ? 'bg-primary' : 'bg-secondary'} px-3 py-2 rounded-pill">
+                                        <i class="bi bi-tag-fill me-1"></i>${addr.label}
+                                    </span>
+                                    ${isDefault ? '<span class="badge bg-success px-3 py-2 rounded-pill"><i class="bi bi-check-circle-fill me-1"></i>Utama</span>' : ''}
+                                </div>
+
+                                <h6 class="fw-bold mb-2 text-dark">
+                                    <i class="bi bi-person-fill me-2 text-primary"></i>${addr.recipient_name}
+                                </h6>
+                                
+                                <p class="mb-2 text-muted small">
+                                    <i class="bi bi-telephone-fill me-2"></i>${addr.phone}
+                                </p>
+
+                                <div class="p-3 bg-light rounded mb-3" style="border-left: 3px solid #667eea;">
+                                    <small class="text-dark d-block mb-1">
+                                        <i class="bi bi-geo-alt-fill me-1 text-primary"></i>
+                                        ${addr.full_address}
+                                    </small>
+                                    <small class="text-muted">
+                                        ${addr.city}${addr.postal_code ? ' - ' + addr.postal_code : ''}
+                                    </small>
+                                </div>
+
+                                <!-- Action Buttons - FIXED: Selalu tampilkan tombol Jadikan Utama jika bukan default -->
+                                <div class="d-flex gap-2">
+                                    ${!isDefault ? `
+                                        <button onclick="setDefaultAddress(${addr.id})" 
+                                                class="btn btn-success btn-sm" style="flex: 2;">
+                                            <i class="bi bi-check-circle-fill me-1"></i>Jadikan Utama
+                                        </button>
+                                    ` : ''}
+                                    <button onclick="openAddressModal(${addr.id})" 
+                                            class="btn btn-outline-primary btn-sm" style="flex: 1;">
+                                        <i class="bi bi-pencil me-1"></i>Edit
+                                    </button>
+                                    <button onclick="deleteAddress(${addr.id})" 
+                                            class="btn btn-outline-danger btn-sm" style="flex: 0 0 auto;">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                list.innerHTML += card;
+            });
+        })
+        .catch(err => {
+            loading.style.display = 'none';
+            list.innerHTML = `
+                <div class="col-12">
+                    <div class="alert alert-danger">
+                        <i class="bi bi-exclamation-triangle me-2"></i>
+                        Gagal memuat alamat. Silakan refresh halaman.
+                    </div>
+                </div>`;
+        });
+}
+
+function saveAddress() {
+    const addressId = document.getElementById('addressId').value;
+    const formData = {
+        label: document.getElementById('addrLabel').value,
+        recipient_name: document.getElementById('addrName').value,
+        phone: document.getElementById('addrPhone').value,
+        full_address: document.getElementById('addrFull').value,
+        city: document.getElementById('addrCity').value,
+        postal_code: document.getElementById('addrZip').value,
+        is_default: document.getElementById('addrDefault').checked
+    };
+
+    if(!formData.recipient_name || !formData.phone || !formData.full_address || !formData.city) {
+        Swal.fire('Opps', 'Mohon lengkapi semua field yang wajib', 'warning');
+        return;
+    }
+
+    // FIX: Gunakan endpoint tunggal dengan method berbeda
+    let url = '/api/address/add';
+    
+    if(addressId) {
+        // Mode edit: kirim address_id dalam body
+        formData.address_id = parseInt(addressId);
+        url = '/api/address/update'; // Tanpa /<id> di URL
+    }
+
+    Swal.fire({
+        title: 'Menyimpan...',
+        allowOutsideClick: false,
+        didOpen: () => { Swal.showLoading(); }
+    });
+
+    fetch(url, {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify(formData)
+    })
+    .then(res => res.json())
+    .then(data => {
+        if(data.status === 'success') {
+            addressModal.hide();
+            document.getElementById('addressForm').reset();
+            document.getElementById('addressId').value = '';
+            Swal.fire({
+                icon: 'success',
+                title: 'Berhasil!',
+                text: data.message,
+                timer: 2000,
+                showConfirmButton: false
+            });
+            loadAddresses();
+        } else {
+            Swal.fire('Error', data.message || 'Gagal menyimpan alamat', 'error');
+        }
+    })
+    .catch(err => {
+        console.error('Error:', err);
+        Swal.fire('Error', 'Terjadi kesalahan koneksi', 'error');
+    });
+}
+
+function setDefaultAddress(addressId) {
+    Swal.fire({
+        title: 'Jadikan Alamat Utama?',
+        text: 'Alamat ini akan digunakan secara default',
+        icon: 'question',
+        showCancelButton: true,
+        confirmButtonText: 'Ya, Jadikan Utama',
+        cancelButtonText: 'Batal',
+        confirmButtonColor: '#667eea'
+    }).then((result) => {
+        if (result.isConfirmed) {
+            fetch('/api/address/set-default', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({ address_id: addressId })
+            })
+            .then(res => res.json())
+            .then(data => {
+                if(data.status === 'success') {
+                    Swal.fire({
+                        icon: 'success',
+                        title: 'Berhasil!',
+                        text: 'Alamat utama telah diperbarui',
+                        timer: 2000,
+                        showConfirmButton: false
+                    });
+                    loadAddresses();
+                } else {
+                    Swal.fire('Error', data.message, 'error');
+                }
+            })
+            .catch(err => {
+                console.error('Error:', err);
+                Swal.fire('Error', 'Terjadi kesalahan', 'error');
+            });
+        }
+    });
+}
+
+function deleteAddress(addressId) {
+    Swal.fire({
+        title: 'Hapus Alamat?',
+        text: 'Alamat yang dihapus tidak bisa dikembalikan',
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonText: 'Ya, Hapus',
+        cancelButtonText: 'Batal',
+        confirmButtonColor: '#dc3545'
+    }).then((result) => {
+        if (result.isConfirmed) {
+            fetch('/api/address/delete', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({ address_id: addressId })
+            })
+            .then(res => res.json())
+            .then(data => {
+                if(data.status === 'success') {
+                    Swal.fire({
+                        icon: 'success',
+                        title: 'Berhasil!',
+                        text: 'Alamat berhasil dihapus',
+                        timer: 2000,
+                        showConfirmButton: false
+                    });
+                    loadAddresses();
+                } else {
+                    Swal.fire('Error', data.message, 'error');
+                }
+            })
+            .catch(err => {
+                console.error('Error:', err);
+                Swal.fire('Error', 'Terjadi kesalahan', 'error');
+            });
+        }
+    });
+}
+
+// FUNGSI PESANAN
+function loadOrders() {
+    const loading = document.getElementById('loading-orders');
+    const list = document.getElementById('orders-list');
+    loading.style.display = 'block';
+    list.innerHTML = '';
+
+    fetch('/user/orders')
+        .then(res => res.json())
+        .then(data => {
+            loading.style.display = 'none';
+            if (data.status === 'success') {
+                allOrders = data.orders;
+                document.getElementById('badge-all').textContent = data.total_orders;
+                document.getElementById('badge-pending').textContent = data.total_pending;
+                document.getElementById('badge-paid').textContent = data.total_paid;
+                renderOrders(allOrders);
+            }
+        });
+}
+
+function renderOrders(orders) {
+    const container = document.getElementById('orders-list');
+    container.innerHTML = '';
+    const filtered = currentFilter === 'all' ? orders : orders.filter(o => o.status === currentFilter);
+    
+    if (filtered.length === 0) {
+        document.getElementById('empty-orders').style.display = 'block';
+        return;
+    }
+    document.getElementById('empty-orders').style.display = 'none';
+
+    filtered.forEach(order => {
+        const statusBadge = order.status === 'paid' 
+            ? '<span class="badge rounded-pill" style="background: linear-gradient(135deg, #28a745, #20c997); padding: 0.4rem 1rem;"><i class="bi bi-check-circle-fill me-1"></i>Selesai</span>'
+            : '<span class="badge rounded-pill" style="background: linear-gradient(135deg, #ffc107, #ff9800); padding: 0.4rem 1rem;"><i class="bi bi-clock-fill me-1"></i>Belum Bayar</span>';
+        
+        let actionButton = '';
+        if (order.status === 'pending') {
+            actionButton = `
+                <div class="mt-3 d-flex gap-2 justify-content-end">
+                    <button class="btn btn-danger px-4 fw-bold shadow-sm" 
+                            style="border-radius: 10px;"
+                            onclick="lanjutBayar('${order.order_id}')">
+                        <i class="bi bi-credit-card me-2"></i>Bayar Sekarang
+                    </button>
+                </div>`;
+        } else if (order.status === 'paid') {
+            if (order.has_review) {
+                actionButton = `
+                    <div class="mt-3 d-flex gap-2 justify-content-end">
+                        <button class="btn btn-outline-success px-4 fw-bold shadow-sm" 
+                                style="border-radius: 10px;"
+                                onclick="showReview('${order.order_id}')">
+                            <i class="bi bi-eye me-2"></i>Lihat Review
+                        </button>
+                    </div>`;
+            } else {
+                actionButton = `
+                    <div class="mt-3 d-flex gap-2 justify-content-end">
+                        <button class="btn px-4 fw-bold shadow-sm text-white" 
+                                style="border-radius: 10px; background: linear-gradient(135deg, #667eea, #764ba2);"
+                                onclick="openReviewModal('${order.order_id}', '${order.product_name}')">
+                            <i class="bi bi-star-fill me-2"></i>Nilai Produk
+                        </button>
+                    </div>`;
+            }
+        }
+
+        const card = `
+            <div class="order-card mb-3" style="border-radius: 15px; overflow: hidden; border: none; box-shadow: 0 2px 12px rgba(0,0,0,0.08);">
+                <div class="card-body p-4">
+                    <div class="d-flex justify-content-between align-items-center mb-3 pb-3" style="border-bottom: 2px dashed #e9ecef;">
+                        <div class="d-flex align-items-center gap-3">
+                            ${statusBadge}
+                            <div style="height: 20px; width: 1px; background: #dee2e6;"></div>
+                            <small class="text-muted fw-semibold">${order.order_id}</small>
+                        </div>
+                        <small class="text-muted"><i class="bi bi-calendar3 me-1"></i>${order.created_at}</small>
+                    </div>
+        
+                    <div class="d-flex align-items-center py-3 px-3 mb-3 rounded" 
+                         style="cursor: pointer; background: linear-gradient(135deg, #f8f9fa 0%, #ffffff 100%); border: 1px solid #e9ecef;">
+                        
+                        <img src="/static/uploads/${order.product_image}" 
+                             class="rounded border" 
+                             style="width: 80px; height: 80px; object-fit: cover;" 
+                             alt="${order.product_name}">
+                        
+                        <div class="flex-grow-1 ms-3">
+                            <h6 class="mb-1 fw-bold">${order.product_name}</h6>
+                            <small class="text-muted"><i class="bi bi-shop me-1"></i>${order.seller_name}</small>
+                        </div>
+                        
+                        <div class="text-end">
+                            <div class="fw-bold mb-1" style="font-size: 1.1rem; color: #667eea;">
+                                Rp ${order.total_price.toLocaleString('id-ID')}
+                            </div>
+                            <small class="text-muted d-block"><i class="bi bi-x-circle me-1"></i>${order.quantity} item</small>
+                        </div>
+                    </div>
+        
+                    <div class="d-flex justify-content-between align-items-center pt-2" style="border-top: 1px solid #e9ecef;">
+                        <div>
+                            <small class="text-muted d-block mb-1">Total Pembayaran</small>
+                            <strong class="text-dark" style="font-size: 1.2rem;">Rp ${order.total_price.toLocaleString('id-ID')}</strong>
+                        </div>
+                    </div>
+        
+                    ${actionButton}
+                </div>
+            </div>
+        `;
+        container.innerHTML += card;
+    });
+}
+
+function filterOrders(status) {
+    currentFilter = status;
+    document.querySelectorAll('#tab-riwayat .btn-group button').forEach(btn => btn.classList.remove('active'));
+    event.target.closest('button').classList.add('active');
+    renderOrders(allOrders);
+}
+
+function lanjutBayar(orderId) {
+    Swal.fire({
+        title: 'Membuka Instruksi...',
+        allowOutsideClick: false,
+        didOpen: () => { Swal.showLoading(); }
+    });
+
+    fetch(`/api/payment/get-instruction/${orderId}`)
+    .then(res => res.json())
+    .then(data => {
+        if (data.status === 'success') {
+            const paymentData = encodeURIComponent(JSON.stringify(data.payment_data));
+            window.location.href = `/payment-instruction?data=${paymentData}`;
+        } else {
+            Swal.fire('Opps', 'Gagal memuat instruksi pembayaran', 'error');
+        }
+    })
+    .catch(err => {
+        Swal.fire('Error', 'Terjadi kesalahan koneksi', 'error');
+    });
+}
+
+// SELLER APPLICATION
+function prosesPengajuan() {
+    const btn = document.getElementById('btn-apply');
+    if (btn) {
+        btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span> Loading...';
+        btn.disabled = true;
+    }
+
+    fetch('/apply-seller')
+        .then(response => response.json())
+        .then(data => {
+            Swal.fire({
+                title: data.status === 'success' ? 'Berhasil!' : 'Info',
+                text: data.message,
+                icon: data.status
+            }).then(() => location.reload());
+        })
+        .catch(() => {
+            Swal.fire('Error', 'Koneksi gagal', 'error');
+            if (btn) {
+                btn.innerHTML = '<i class="bi bi-shop me-2"></i> Daftar Sebagai Penjual';
+                btn.disabled = false;
+            }
+        });
+}
+
+// DELETE ACCOUNT
+function konfirmasiHapusAkun() {
+    Swal.fire({
+        title: 'Konfirmasi Penghapusan',
+        html: '<p>Ketik <strong>"HAPUS AKUN SAYA"</strong>:</p>',
+        input: 'text',
+        inputPlaceholder: 'HAPUS AKUN SAYA',
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonColor: '#dc3545',
+        confirmButtonText: 'Hapus',
+        cancelButtonText: 'Batal',
+        inputValidator: (value) => {
+            if (value !== 'HAPUS AKUN SAYA') return 'Konfirmasi salah!';
+        }
+    }).then((result) => {
+        if (result.isConfirmed) {
+            fetch('/request-delete-account', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({confirm: true})
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.status === 'success') {
+                    Swal.fire('Berhasil', 'Permintaan dikirim', 'success')
+                        .then(() => window.location.href = '/logout');
+                } else {
+                    Swal.fire('Error', data.message, 'error');
+                }
+            });
+        }
+    });
+}
+
+// REVIEW FUNCTIONS
+function initStarRating() {
+    document.querySelectorAll('.star-item').forEach(star => {
+        star.addEventListener('click', function() {
+            const val = this.dataset.value;
+            document.getElementById('ratingValue').value = val;
+            document.querySelectorAll('.star-item').forEach(s => {
+                s.classList.toggle('bi-star-fill', s.dataset.value <= val);
+                s.classList.toggle('bi-star', s.dataset.value > val);
+            });
+        });
+    });
+}
+
+function openReviewModal(orderId, productName) {
+    document.getElementById('reviewOrderId').value = orderId;
+    document.getElementById('reviewProductName').innerText = productName;
+    document.getElementById('reviewComment').value = '';
+    document.querySelectorAll('.star-item').forEach(s => s.classList.replace('bi-star-fill', 'bi-star'));
+    document.getElementById('ratingValue').value = 0;
+    
+    reviewModal.show();
+}
+
+function submitReview() {
+    const orderId = document.getElementById('reviewOrderId').value;
+    const rating = document.getElementById('ratingValue').value;
+    const comment = document.getElementById('reviewComment').value;
+
+    if (rating == 0) {
+        Swal.fire('Opps', 'Kasih bintang dulu dong Puh!', 'warning');
+        return;
+    }
+
+    fetch('/api/review/submit', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ order_id: orderId, rating: rating, comment: comment })
+    })
+    .then(res => res.json())
+    .then(data => {
+        if (data.status === 'success') {
+            reviewModal.hide();
+            Swal.fire('Berhasil!', data.message, 'success').then(() => loadOrders());
+        } else {
+            Swal.fire('Gagal', data.message, 'error');
+        }
+    });
+}
+
+function showReview(orderId) {
+    fetch(`/api/review/get/${orderId}`)
+        .then(res => res.json())
+        .then(data => {
+            if (data.status === 'success') {
+                const review = data.review;
+                
+                let starsHtml = '';
+                for(let i = 1; i <= 5; i++) {
+                    starsHtml += i <= review.rating 
+                        ? '<i class="bi bi-star-fill text-warning"></i> '
+                        : '<i class="bi bi-star text-muted"></i> ';
+                }
+                
+                Swal.fire({
+                    title: 'Review Kamu',
+                    html: `
+                        <div class="text-start">
+                            <div class="mb-3">
+                                <small class="text-muted d-block mb-2">Produk:</small>
+                                <p class="fw-bold mb-0">${review.product_name}</p>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <small class="text-muted d-block mb-2">Rating:</small>
+                                <div style="font-size: 1.5rem;">${starsHtml}</div>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <small class="text-muted d-block mb-2">Ulasan:</small>
+                                <div class="p-3 bg-light rounded">
+                                    <p class="mb-0">${review.comment || '<em class="text-muted">Tidak ada ulasan tertulis</em>'}</p>
+                                </div>
+                            </div>
+                            
+                            <div>
+                                <small class="text-muted">
+                                    <i class="bi bi-clock me-1"></i>${review.created_at}
+                                </small>
+                            </div>
+                        </div>
+                    `,
+                    icon: 'info',
+                    confirmButtonText: 'Tutup',
+                    confirmButtonColor: '#667eea',
+                    width: '500px'
+                });
+            } else {
+                Swal.fire('Error', data.message, 'error');
+            }
+        })
+        .catch(err => {
+            Swal.fire('Error', 'Gagal memuat review', 'error');
+        });
+}
+
+function copyVoucherCode(code, btn) {
+    navigator.clipboard.writeText(code).then(() => {
+        const originalHTML = btn.innerHTML;
+        btn.innerHTML = '<i class="bi bi-check2"></i> Sip!';
+        btn.classList.replace('btn-danger', 'btn-success');
+        
+        showToast('success', `Kode ${code} berhasil disalin!`);
+
+        setTimeout(() => {
+            btn.innerHTML = originalHTML;
+            btn.classList.replace('btn-success', 'btn-danger');
+        }, 2000);
+    });
+}
+
+// Helper toast sederhana kalau Sepuh belum punya
+function showToast(icon, message) {
+    Swal.fire({
+        toast: true,
+        position: 'top-end',
+        icon: icon,
+        title: message,
+        showConfirmButton: false,
+        timer: 2000,
+        timerProgressBar: true
+    });
+}
+</script>
+
+<style>
+
+.voucher-card-pembeli {
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.voucher-card-pembeli:hover {
+    transform: scale(1.02);
+    box-shadow: 0 10px 20px rgba(0,0,0,0.1) !important;
+}
+
+/* Garis putus-putus vertikal pemisah voucher */
+.voucher-card-pembeli .col-4 {
+    border-right: 2px dashed rgba(255,255,255,0.3);
+}
+.tab-pane {
+    display: none;
+}
+
+.tab-pane.active {
+    display: block;
+    animation: fadeIn 0.3s ease;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+.menu-item {
+    transition: all 0.2s;
+    border-left: 3px solid transparent !important;
+}
+
+.menu-item:hover {
+    background-color: #f8f9fa;
+    border-left-color: #dee2e6 !important;
+}
+
+.menu-item.active {
+    background-color: #f0f8ff;
+    color: #667eea;
+    font-weight: 500;
+    border-left-color: #667eea !important;
+}
+
+.form-check-input {
+    width: 3rem;
+    height: 1.5rem;
+    cursor: pointer;
+}
+
+.form-check-input:checked {
+    background-color: #667eea;
+    border-color: #667eea;
+}
+
+.address-card {
+    transition: all 0.3s ease;
+}
+
+.address-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 24px rgba(102, 126, 234, 0.2) !important;
+}
+
+.address-card.border-primary {
+    background: linear-gradient(135deg, rgba(102, 126, 234, 0.03) 0%, rgba(118, 75, 162, 0.03) 100%);
+}
+
+.order-card {
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.order-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 24px rgba(102, 126, 234, 0.15) !important;
+}
+
+#tab-riwayat .btn-group button {
+    border-radius: 10px !important;
+    margin-right: 8px;
+    padding: 0.6rem 1.2rem;
+    font-weight: 600;
+    transition: all 0.3s;
+}
+
+#tab-riwayat .btn-group button.active {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+}
+</style>
+{% endblock %}

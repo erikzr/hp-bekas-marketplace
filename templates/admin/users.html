@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+
+{% block title %}Kelola User - Admin{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="card border-0 shadow-sm p-4">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h3 class="fw-bold mb-0">Daftar Akun Pengguna</h3>
+            <a href="/admin/dashboard" class="btn btn-secondary btn-sm">Kembali</a>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th>Username</th>
+                        <th>Email</th>
+                        <th>Role</th>
+                        <th>Status Akun</th>
+                        <th>Aksi</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for u in users %}
+                    <tr>
+                        <td><strong>{{ u.username }}</strong></td>
+                        <td>{{ u.email }}</td>
+                        <td><span class="badge bg-info text-dark">{{ u.role }}</span></td>
+                        <td>
+                            {% if u.is_active %}
+                                <span class="badge bg-success">Aktif</span>
+                            {% else %}
+                                <span class="badge bg-danger">Nonaktif</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if u.role != 'admin' %}
+                                <div class="btn-group gap-2">
+                                    <a href="/admin/toggle-user/{{ u.id }}" class="btn btn-sm {{ 'btn-outline-danger' if u.is_active else 'btn-outline-success' }}">
+                                        {{ 'Disable' if u.is_active else 'Enable' }}
+                                    </a>
+                                    <button onclick="confirmReset('{{ u.id }}', '{{ u.username }}')" class="btn btn-sm btn-warning">Reset Password</button>
+                                </div>
+                            {% else %}
+                                <small class="text-muted">Master Admin</small>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script>
+function confirmReset(userId, username) {
+    Swal.fire({
+        title: 'Reset Password?',
+        text: "Password " + username + " akan diubah jadi '123456'",
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonText: 'Ya, Reset!',
+        cancelButtonText: 'Batal'
+    }).then((result) => {
+        if (result.isConfirmed) {
+            window.location.href = "/admin/reset-password/" + userId;
+        }
+    })
+}
+</script>
+{% endblock %}

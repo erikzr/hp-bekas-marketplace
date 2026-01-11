@@ -1,0 +1,365 @@
+{% extends "base.html" %}
+
+{% block title %}Beranda - HP Bekas Marketplace{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* Hero Banner Slider */
+    .hero-banner {
+        background: linear-gradient(135deg, #ff6b6b 0%, #ee5a6f 100%);
+        border-radius: 8px;
+        overflow: hidden;
+        position: relative;
+        height: 280px;
+    }
+    
+    .banner-content {
+        position: absolute;
+        left: 50px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: white;
+        z-index: 2;
+    }
+    
+    /* Category Icons */
+    .category-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(90px, 1fr));
+        gap: 15px;
+        margin-bottom: 30px;
+    }
+    
+    .category-item {
+        text-align: center;
+        padding: 15px;
+        background: white;
+        border-radius: 8px;
+        transition: all 0.2s;
+        cursor: pointer;
+        text-decoration: none;
+        color: inherit;
+    }
+    
+    .category-item:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+    
+    .category-icon {
+        width: 50px;
+        height: 50px;
+        margin: 0 auto 8px;
+        background: #f0f0f0;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 24px;
+    }
+    
+    /* Flash Sale Section */
+    .flash-sale-header {
+        background: linear-gradient(90deg, #ff6b6b 0%, #ffa06b 100%);
+        padding: 15px 20px;
+        border-radius: 8px 8px 0 0;
+        color: white;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+    
+    .timer-box {
+        background: rgba(0,0,0,0.2);
+        padding: 5px 10px;
+        border-radius: 5px;
+        font-weight: bold;
+    }
+    
+    /* Product Card Enhancement */
+    .product-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+        gap: 12px;
+    }
+    
+    .product-item {
+        background: white;
+        border-radius: 8px;
+        overflow: hidden;
+        transition: all 0.3s;
+        cursor: pointer;
+        text-decoration: none;
+        color: inherit;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    }
+    
+    .product-item:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 6px 20px rgba(0,0,0,0.15);
+    }
+    
+    .product-image-wrapper {
+        position: relative;
+        padding-top: 100%;
+        background: #f5f5f5;
+        overflow: hidden;
+    }
+    
+    .product-image-wrapper img {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+    
+    .product-badge {
+        position: absolute;
+        top: 8px;
+        left: 8px;
+        background: #ff6b6b;
+        color: white;
+        padding: 3px 8px;
+        border-radius: 3px;
+        font-size: 11px;
+        font-weight: bold;
+    }
+    
+    .discount-badge {
+        position: absolute;
+        top: 8px;
+        right: 8px;
+        background: #ffd93d;
+        color: #333;
+        padding: 3px 8px;
+        border-radius: 3px;
+        font-size: 11px;
+        font-weight: bold;
+    }
+    
+    .product-info {
+        padding: 12px;
+    }
+    
+    .product-name {
+        font-size: 14px;
+        margin-bottom: 8px;
+        height: 40px;
+        overflow: hidden;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+    }
+    
+    .product-price {
+        color: #ff6b6b;
+        font-size: 18px;
+        font-weight: bold;
+        margin-bottom: 5px;
+    }
+    
+    .product-sold {
+        font-size: 12px;
+        color: #888;
+    }
+    
+    /* Section Headers */
+    .section-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 20px;
+        padding-bottom: 10px;
+        border-bottom: 2px solid #f0f0f0;
+    }
+    
+    .section-title {
+        font-size: 20px;
+        font-weight: bold;
+        color: #333;
+    }
+    
+    .view-all-link {
+        color: #ff6b6b;
+        text-decoration: none;
+        font-size: 14px;
+    }
+    
+    .view-all-link:hover {
+        text-decoration: underline;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Hero Banner Section -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="hero-banner shadow-sm">
+            <div class="banner-content">
+                <h1 class="display-5 fw-bold mb-3">Halo, {{ current_user.username }}! 👋</h1>
+                <p class="fs-5 mb-4">Cari HP Bekas Berkualitas? Di sini tempatnya!</p>
+                {% if current_user.role == 'penjual' and current_user.seller_status == 'approved' %}
+                    <a href="/seller/dashboard" class="btn btn-light btn-lg fw-bold px-4">
+                        <i class="bi bi-shop"></i> Masuk Toko Saya
+                    </a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Category Icons Section -->
+<div class="mb-4">
+    <div class="category-grid">
+        <a href="#" class="category-item" onclick="filterBrand('Apple'); return false;">
+            <div class="category-icon">
+                <i class="bi bi-apple"></i>
+            </div>
+            <small class="fw-semibold">iPhone</small>
+        </a>
+        <a href="#" class="category-item" onclick="filterBrand('Samsung'); return false;">
+            <div class="category-icon">
+                <i class="bi bi-phone"></i>
+            </div>
+            <small class="fw-semibold">Samsung</small>
+        </a>
+        <a href="#" class="category-item" onclick="filterBrand('Xiaomi'); return false;">
+            <div class="category-icon">
+                <i class="bi bi-phone-fill"></i>
+            </div>
+            <small class="fw-semibold">Xiaomi</small>
+        </a>
+        <a href="#" class="category-item" onclick="filterBrand('Oppo'); return false;">
+            <div class="category-icon">
+                <i class="bi bi-phone-vibrate"></i>
+            </div>
+            <small class="fw-semibold">Oppo</small>
+        </a>
+        <a href="#" class="category-item" onclick="filterBrand('Vivo'); return false;">
+            <div class="category-icon">
+                <i class="bi bi-phone-landscape"></i>
+            </div>
+            <small class="fw-semibold">Vivo</small>
+        </a>
+        <a href="#" class="category-item" onclick="filterBrand('Realme'); return false;">
+            <div class="category-icon">
+                <i class="bi bi-phone-flip"></i>
+            </div>
+            <small class="fw-semibold">Realme</small>
+        </a>
+        <a href="#" class="category-item" onclick="showAll(); return false;">
+            <div class="category-icon">
+                <i class="bi bi-grid-3x3-gap"></i>
+            </div>
+            <small class="fw-semibold">Semua</small>
+        </a>
+    </div>
+</div>
+
+<!-- Flash Sale Section -->
+<div class="mb-4">
+    <div class="flash-sale-header">
+        <div class="d-flex align-items-center gap-2">
+            <i class="bi bi-lightning-charge-fill fs-4"></i>
+            <span class="fw-bold fs-5">FLASH SALE</span>
+        </div>
+        <div class="timer-box">
+            <i class="bi bi-clock"></i> <span id="timer">00:00:00</span>
+        </div>
+    </div>
+</div>
+
+<!-- Main Product Section -->
+<div class="section-header">
+    <div class="section-title">
+        <i class="bi bi-phone text-primary"></i> Daftar HP Bekas
+    </div>
+    <a href="#" class="view-all-link">Lihat Semua <i class="bi bi-chevron-right"></i></a>
+</div>
+
+<div class="product-grid" id="productGrid">
+    {% for p in products %}
+    <a href="/product/{{ p.id }}" class="product-item" data-brand="{{ p.brand }}">
+        <div class="product-image-wrapper">
+            {% if p.image %}
+                <img src="{{ url_for('static', filename='uploads/' + p.image) }}" alt="{{ p.name }}">
+            {% else %}
+                <div class="d-flex align-items-center justify-content-center h-100">
+                    <i class="bi bi-image text-muted" style="font-size: 3rem;"></i>
+                </div>
+            {% endif %}
+            <span class="product-badge">{{ p.condition }}</span>
+            {% if loop.index <= 6 %}
+                <span class="discount-badge">PROMO</span>
+            {% endif %}
+        </div>
+        <div class="product-info">
+            <div class="product-name">{{ p.name }}</div>
+            <div class="product-price">Rp {{ "{:,.0f}".format(p.price | int).replace(',', '.') }}</div>
+            <div class="product-sold">
+                <i class="bi bi-star-fill text-warning"></i> 4.8 | Terjual 120+
+            </div>
+            {% if p.seller_id != current_user.id %}
+            <button onclick="addToCart('{{ p.id }}'); event.preventDefault(); event.stopPropagation();" 
+                    class="btn btn-primary btn-sm w-100 mt-2">
+                <i class="bi bi-cart-plus"></i> Keranjang
+            </button>
+            {% else %}
+            <button class="btn btn-secondary btn-sm w-100 mt-2" disabled>
+                <i class="bi bi-shop"></i> Barang Anda
+            </button>
+            {% endif %}
+        </div>
+    </a>
+    {% else %}
+    <div class="col-12 text-center py-5">
+        <i class="bi bi-inbox" style="font-size: 4rem; color: #ccc;"></i>
+        <p class="text-muted mt-3">Belum ada produk yang dijual.</p>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Flash Sale Timer
+function updateTimer() {
+    const now = new Date();
+    const midnight = new Date();
+    midnight.setHours(24, 0, 0, 0);
+    
+    const diff = midnight - now;
+    const hours = Math.floor(diff / (1000 * 60 * 60));
+    const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+    const seconds = Math.floor((diff % (1000 * 60)) / 1000);
+    
+    document.getElementById('timer').textContent = 
+        `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+}
+
+setInterval(updateTimer, 1000);
+updateTimer();
+
+// Filter by Brand
+function filterBrand(brand) {
+    const products = document.querySelectorAll('.product-item');
+    products.forEach(product => {
+        if (product.dataset.brand === brand) {
+            product.style.display = 'block';
+        } else {
+            product.style.display = 'none';
+        }
+    });
+}
+
+function showAll() {
+    const products = document.querySelectorAll('.product-item');
+    products.forEach(product => {
+        product.style.display = 'block';
+    });
+}
+</script>
+{% endblock %}

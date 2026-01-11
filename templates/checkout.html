@@ -1,0 +1,1066 @@
+{% extends "base.html" %}
+
+{% block title %}Checkout - HP Bekas{% endblock %}
+
+{% block extra_css %}
+<style>
+    body { background: #f5f5f5; }
+    
+    .checkout-container {
+        max-width: 1200px;
+        margin: 30px auto;
+        padding: 0 20px;
+    }
+    
+    .checkout-grid {
+        display: grid;
+        grid-template-columns: 1fr 400px;
+        gap: 20px;
+    }
+    
+    .checkout-left {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+    }
+    
+    .checkout-card {
+        background: white;
+        border-radius: 12px;
+        padding: 25px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    }
+    
+    .card-title {
+        font-size: 18px;
+        font-weight: 700;
+        margin-bottom: 20px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        color: #333;
+    }
+    
+    .card-title i {
+        color: #ff6b6b;
+    }
+    
+    /* ===== ADDRESS STYLES ===== */
+    .address-display-card {
+        background: linear-gradient(135deg, #f8f9fa 0%, #ffffff 100%);
+        border: 2px solid #e0e0e0;
+        border-radius: 12px;
+        padding: 20px;
+        transition: all 0.3s ease;
+    }
+    
+    .address-display-card:hover {
+        border-color: #ff6b6b;
+        box-shadow: 0 4px 12px rgba(255, 107, 107, 0.15);
+    }
+    
+    .address-card {
+        background: white;
+        border: 2px solid #e0e0e0;
+        border-radius: 12px;
+        padding: 16px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        position: relative;
+    }
+    
+    .address-card:hover {
+        border-color: #ff6b6b;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(255, 107, 107, 0.2);
+    }
+    
+    .address-card.selected {
+        border-color: #ff6b6b;
+        background: linear-gradient(135deg, #fff5f5 0%, #ffffff 100%);
+        box-shadow: 0 4px 12px rgba(255, 107, 107, 0.2);
+    }
+    
+    .address-card.selected::before {
+        content: '✓';
+        position: absolute;
+        top: -8px;
+        right: -8px;
+        width: 28px;
+        height: 28px;
+        background: linear-gradient(135deg, #ff6b6b, #ee5a6f);
+        color: white;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: bold;
+        font-size: 16px;
+        box-shadow: 0 2px 8px rgba(255, 107, 107, 0.4);
+    }
+    
+    /* ===== PRODUCT LIST ===== */
+    .product-item {
+        display: flex;
+        gap: 15px;
+        padding: 15px 0;
+        border-bottom: 1px solid #f0f0f0;
+    }
+    
+    .product-item:last-child {
+        border-bottom: none;
+    }
+    
+    .product-img {
+        width: 80px;
+        height: 80px;
+        border-radius: 8px;
+        object-fit: cover;
+        border: 1px solid #e5e5e5;
+    }
+    
+    .product-info {
+        flex: 1;
+    }
+    
+    .product-name {
+        font-weight: 600;
+        font-size: 15px;
+        margin-bottom: 5px;
+        color: #333;
+    }
+    
+    .product-variant {
+        font-size: 13px;
+        color: #888;
+        margin-bottom: 8px;
+    }
+    
+    .product-price {
+        font-size: 16px;
+        font-weight: 700;
+        color: #ff6b6b;
+    }
+    
+    /* ===== VOUCHER ===== */
+    .voucher-item {
+        padding: 12px 15px;
+        border: 2px solid #e0e0e0;
+        border-radius: 8px;
+        margin-bottom: 10px;
+        cursor: pointer;
+        transition: all 0.2s;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+    
+    .voucher-item:hover {
+        border-color: #ff6b6b;
+        background: #fff5f5;
+    }
+    
+    .voucher-item.selected {
+        border-color: #ff6b6b;
+        background: #fff5f5;
+    }
+    
+    /* ===== PAYMENT METHOD ===== */
+    .payment-item {
+        padding: 15px;
+        border: 2px solid #e0e0e0;
+        border-radius: 8px;
+        margin-bottom: 10px;
+        cursor: pointer;
+        transition: all 0.2s;
+        display: flex;
+        align-items: center;
+        gap: 15px;
+    }
+    
+    .payment-item:hover {
+        border-color: #ff6b6b;
+    }
+    
+    .payment-item.selected {
+        border-color: #ff6b6b;
+        background: #fff5f5;
+    }
+    
+    .payment-icon {
+        font-size: 24px;
+        color: #ff6b6b;
+    }
+    
+    /* ===== SUMMARY ===== */
+    .checkout-summary {
+        position: sticky;
+        top: 20px;
+    }
+    
+    .summary-row {
+        display: flex;
+        justify-content: space-between;
+        padding: 12px 0;
+        font-size: 14px;
+    }
+    
+    .summary-row.total {
+        border-top: 2px solid #f0f0f0;
+        margin-top: 10px;
+        padding-top: 15px;
+        font-size: 18px;
+        font-weight: 700;
+        color: #ff6b6b;
+    }
+    
+    .btn-checkout {
+        width: 100%;
+        background: linear-gradient(135deg, #ff6b6b, #ee5a6f);
+        color: white;
+        border: none;
+        padding: 15px;
+        border-radius: 8px;
+        font-size: 16px;
+        font-weight: 700;
+        cursor: pointer;
+        margin-top: 20px;
+        transition: all 0.3s;
+        box-shadow: 0 4px 12px rgba(255, 107, 107, 0.3);
+    }
+    
+    .btn-checkout:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 16px rgba(255, 107, 107, 0.4);
+    }
+    
+    /* ===== FORM STYLES ===== */
+    .form-control:focus,
+    .form-select:focus {
+        border-color: #ff6b6b;
+        box-shadow: 0 0 0 3px rgba(255, 107, 107, 0.1);
+    }
+    
+    .form-check-input:checked {
+        background-color: #ff6b6b;
+        border-color: #ff6b6b;
+    }
+    
+    /* ===== ANIMATIONS ===== */
+    @keyframes fadeIn {
+        from {
+            opacity: 0;
+            transform: translateY(-10px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+    /* ===== VOUCHER PRE-SELECTED HIGHLIGHT ===== */
+    @keyframes pulseVoucher {
+        0%, 100% { 
+            box-shadow: 0 0 0 0 rgba(255, 107, 107, 0.7); 
+        }
+        50% { 
+            box-shadow: 0 0 0 10px rgba(255, 107, 107, 0); 
+        }
+    }
+
+    .voucher-item.selected {
+        animation: pulseVoucher 1.5s ease-in-out;
+    }
+    .address-card,
+    .address-display-card {
+        animation: fadeIn 0.3s ease;
+    }
+    
+    @media (max-width: 768px) {
+        .checkout-grid {
+            grid-template-columns: 1fr;
+        }
+        
+        .checkout-summary {
+            position: static;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<script type="text/javascript"
+  src="https://app.sandbox.midtrans.com/snap/snap.js"
+  data-client-key="SB-Mid-client-lwqtLrnUOVZyKmza"></script>
+
+<div class="checkout-container">
+    <div class="checkout-grid">
+        <!-- LEFT SECTION -->
+        <div class="checkout-left">
+            
+            <!-- ===== 1. SHIPPING ADDRESS (MODERN CARD VERSION) ===== -->
+            <div class="checkout-card">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h5 class="card-title mb-0">
+                        <i class="bi bi-geo-alt-fill"></i>
+                        Alamat Pengiriman
+                    </h5>
+                    <button class="btn btn-outline-primary btn-sm" onclick="openAddressModal()" style="border-radius: 8px;">
+                        <i class="bi bi-plus-circle me-1"></i> Tambah Alamat
+                    </button>
+                </div>
+                
+                <!-- Selected Address Display -->
+                <div id="selectedAddressCard" class="address-display-card mb-3" style="display: none;">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div class="flex-grow-1">
+                            <div class="d-flex align-items-center gap-2 mb-2">
+                                <span class="badge bg-primary" id="selectedLabel">Rumah</span>
+                                <span class="badge bg-success" id="selectedDefaultBadge" style="display: none;">
+                                    <i class="bi bi-star-fill"></i> Utama
+                                </span>
+                            </div>
+                            <h6 class="mb-1 fw-bold" id="selectedName">-</h6>
+                            <p class="mb-1 text-muted small" id="selectedPhone">
+                                <i class="bi bi-telephone-fill me-1"></i>-
+                            </p>
+                            <p class="mb-0 text-dark" id="selectedAddress">-</p>
+                            <small class="text-muted" id="selectedCity">-</small>
+                        </div>
+                        <button class="btn btn-link text-primary p-0" onclick="showAddressSelector()">
+                            <i class="bi bi-pencil-square"></i> Ubah
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Address Selector (Hidden by default) -->
+                <div id="addressSelector" style="display: none;">
+                    <!-- Loading State -->
+                    <div id="addressLoading" class="text-center py-4">
+                        <div class="spinner-border text-primary" role="status">
+                            <span class="visually-hidden">Memuat alamat...</span>
+                        </div>
+                    </div>
+                    
+                    <!-- Address Cards Grid -->
+                    <div id="addressCardsContainer" class="row g-3"></div>
+                    
+                    <!-- Empty State -->
+                    <div id="addressEmptyState" class="text-center py-5" style="display: none;">
+                        <i class="bi bi-geo-alt text-muted" style="font-size: 3rem;"></i>
+                        <p class="text-muted mt-3 mb-3">Belum ada alamat tersimpan</p>
+                        <button class="btn btn-primary" onclick="openAddressModal()">
+                            <i class="bi bi-plus-circle me-2"></i>Tambah Alamat Pertama
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- ===== 2. PRODUCT LIST ===== -->
+            <div class="checkout-card">
+                <h5 class="card-title">
+                    <i class="bi bi-bag-check-fill"></i>
+                    Produk Dipilih ({{ items|length }})
+                </h5>
+                
+                <div id="productList">
+                    {% for item in items %}
+                    <div class="product-item">
+                        <img src="{{ url_for('static', filename='uploads/' + item.product_image) }}" 
+                             class="product-img" alt="{{ item.product_name }}">
+                        
+                        <div class="product-info">
+                            <div class="product-name">{{ item.product_name }}</div>
+                            
+                            {% if item.variant_color %}
+                            <div class="product-variant">
+                                {{ item.variant_color }} • {{ item.variant_storage }}
+                            </div>
+                            {% endif %}
+                            
+                            <div class="text-muted small">Qty: {{ item.quantity }}</div>
+                        </div>
+                        
+                        <div class="product-price">
+                            Rp {{ "{:,}".format(item.subtotal).replace(',', '.') }}
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            <!-- ===== 3. VOUCHER ===== -->
+            <div class="checkout-card">
+                <h5 class="card-title">
+                    <i class="bi bi-ticket-perforated-fill"></i>
+                    Pilih Voucher dari Dompetmu
+                </h5>
+                
+                <div id="voucherList">
+                    {% if vouchers %}
+                        {% for v in vouchers %}
+                        <div class="voucher-item voucher-row position-relative {{ 'd-none hideable-voucher' if loop.index0 > 4 }}" 
+                            onclick="selectVoucher('{{ v.code }}', {{ v.discount_value }}, 'fixed')"
+                            style="border-style: dashed; border-width: 2px;">
+                            
+                            <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger border border-light" 
+                                style="z-index: 10; font-size: 0.75rem; padding: 0.4em 0.6em;">
+                                {{ v.jumlah_stok }}x
+                            </span>
+
+                            <div class="voucher-info">
+                                <div class="voucher-code text-uppercase fw-bold text-primary">{{ v.code }}</div>
+                                <div class="voucher-desc">Potongan Rp {{ v.discount_value | rupiah }}</div>
+                                
+                                <div class="d-flex gap-2 mt-1">
+                                    <small class="text-muted" style="font-size: 9px;">
+                                        <i class="bi bi-calendar-event"></i> Exp: {{ v.expired_at.strftime('%d %b %Y') }}
+                                    </small>
+                                    {% if v.min_purchase > 0 %}
+                                    <small class="text-danger" style="font-size: 9px;">
+                                        <i class="bi bi-info-circle"></i> Min. Blj: Rp {{ v.min_purchase | rupiah }}
+                                    </small>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            <i class="bi bi-circle" id="voucher-icon-{{ v.code }}"></i>
+                        </div>
+                        {% endfor %}
+
+                        {% if vouchers|length > 5 %}
+                        <div class="text-center mt-2 mb-3">
+                            <button type="button" class="btn btn-link btn-sm text-primary text-decoration-none fw-bold" id="btnToggleVoucher" onclick="toggleVouchers()">
+                                <i class="bi bi-chevron-down me-1"></i> Lihat Semua Jenis Voucher ({{ vouchers|length }})
+                            </button>
+                        </div>
+                        {% endif %}
+                    {% else %}
+                        <div class="text-center py-3 bg-light rounded mb-3">
+                            <i class="bi bi-emoji-frown text-muted fs-4"></i>
+                            <p class="text-muted small mb-0">Kamu belum punya voucher di dompet, Puh.</p>
+                        </div>
+                    {% endif %}
+                    
+                    <div class="voucher-item mt-2" onclick="selectVoucher(null, 0, null)">
+                        <div class="voucher-info">
+                            <div class="voucher-desc fw-bold">Tidak pakai voucher</div>
+                        </div>
+                        <i class="bi bi-circle" id="voucher-icon-none"></i>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- ===== 4. PAYMENT METHOD ===== -->
+            <div class="checkout-card">
+                <h5 class="card-title">
+                    <i class="bi bi-credit-card-fill"></i>
+                    Metode Pembayaran
+                </h5>
+                
+                <div id="paymentList">
+                    {% for pm in payment_methods %}
+                    <div class="payment-item" onclick="selectPayment('{{ pm.id }}', {{ pm.fee }})">
+                        <i class="bi {{ pm.icon }} payment-icon"></i>
+                        <div class="payment-info">
+                            <div class="payment-name">{{ pm.name }}</div>
+                            {% if pm.fee > 0 %}
+                            <div class="payment-fee">+ Biaya admin Rp {{ "{:,}".format(pm.fee).replace(',', '.') }}</div>
+                            {% endif %}
+                        </div>
+                        <i class="bi bi-circle" id="payment-icon-{{ pm.id }}"></i>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+        
+        <!-- ===== RIGHT SECTION - SUMMARY ===== -->
+        <div class="checkout-summary">
+            <div class="checkout-card">
+                <h5 class="card-title">
+                    <i class="bi bi-receipt"></i>
+                    Ringkasan Belanja
+                </h5>
+                
+                <div class="summary-row">
+                    <span class="summary-label">Subtotal Produk</span>
+                    <span class="summary-value" id="summarySubtotal">Rp {{ "{:,}".format(subtotal).replace(',', '.') }}</span>
+                </div>
+                
+                <div class="summary-row">
+                    <span class="summary-label">Ongkos Kirim</span>
+                    <span class="summary-value">Rp {{ "{:,}".format(ongkir).replace(',', '.') }}</span>
+                </div>
+                
+                <div class="summary-row">
+                    <span class="summary-label">Pajak ({{ pajak_persen }}%)</span>
+                    <span class="summary-value" id="summaryTax">Rp {{ "{:,}".format(pajak).replace(',', '.') }}</span>
+                </div>
+                
+                <div class="summary-row" id="paymentFeeRow" style="display: none;">
+                    <span class="summary-label">Biaya Admin</span>
+                    <span class="summary-value" id="summaryPaymentFee">Rp 0</span>
+                </div>
+                
+                <div class="summary-row" id="discountRow" style="display: none;">
+                    <span class="summary-label">Diskon Voucher</span>
+                    <span class="summary-value discount" id="summaryDiscount">- Rp 0</span>
+                </div>
+                
+                <div class="summary-row total">
+                    <span>Total Pembayaran</span>
+                    <span id="summaryTotal">Rp {{ "{:,}".format(total_before_discount).replace(',', '.') }}</span>
+                </div>
+                
+                <button class="btn-checkout" id="btnProcessPayment" onclick="processCheckout()">
+                    <i class="bi bi-lock-fill"></i> Bayar Sekarang
+                </button>
+                
+                <p class="text-center mt-3 mb-0" style="font-size: 12px; color: #999;">
+                    <i class="bi bi-shield-check"></i> Transaksi aman & terenkripsi
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ===== MODAL TAMBAH ALAMAT ===== -->
+<div class="modal fade" id="addAddressModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content" style="border-radius: 15px; border: none;">
+            <div class="modal-header border-0 pb-0">
+                <h5 class="modal-title fw-bold">
+                    <i class="bi bi-geo-alt-fill text-primary me-2"></i>
+                    Tambah Alamat Baru
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body p-4">
+                <form id="quickAddressForm">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">
+                                <i class="bi bi-tag-fill me-1 text-primary"></i>Label Alamat *
+                            </label>
+                            <select class="form-select" id="quickLabel" required style="border-radius: 10px;">
+                                <option value="Rumah">� Rumah</option>
+                                <option value="Kantor">� Kantor</option>
+                                <option value="Apartemen">�️ Apartemen</option>
+                                <option value="Kos">�️ Kos</option>
+                            </select>
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">
+                                <i class="bi bi-person-fill me-1 text-primary"></i>Nama Penerima *
+                            </label>
+                            <input type="text" class="form-control" id="quickName" 
+                                   placeholder="Nama lengkap" required style="border-radius: 10px;">
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">
+                                <i class="bi bi-telephone-fill me-1 text-primary"></i>Nomor HP *
+                            </label>
+                            <input type="tel" class="form-control" id="quickPhone" 
+                                   placeholder="08xxxxxxxxxx" required style="border-radius: 10px;">
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">
+                                <i class="bi bi-building me-1 text-primary"></i>Kota/Kabupaten *
+                            </label>
+                            <input type="text" class="form-control" id="quickCity" 
+                                   placeholder="Contoh: Surabaya" required style="border-radius: 10px;">
+                        </div>
+                        
+                        <div class="col-12">
+                            <label class="form-label fw-semibold">
+                                <i class="bi bi-map me-1 text-primary"></i>Alamat Lengkap *
+                            </label>
+                            <textarea class="form-control" id="quickAddress" rows="3" 
+                                      placeholder="Jalan, RT/RW, Kelurahan, Kecamatan..." 
+                                      required style="border-radius: 10px;"></textarea>
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">
+                                <i class="bi bi-mailbox me-1 text-primary"></i>Kode Pos
+                            </label>
+                            <input type="text" class="form-control" id="quickPostal" 
+                                   placeholder="12345" style="border-radius: 10px;">
+                        </div>
+                        
+                        <div class="col-12">
+                            <div class="form-check form-switch p-3 bg-light rounded">
+                                <input class="form-check-input" type="checkbox" id="quickDefault">
+                                <label class="form-check-label ms-2">
+                                    <strong>Jadikan Alamat Utama</strong>
+                                    <p class="text-muted small mb-0">Alamat ini akan otomatis terpilih</p>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer border-0 pt-0">
+                <button type="button" class="btn btn-light px-4" data-bs-dismiss="modal" style="border-radius: 10px;">
+                    Batal
+                </button>
+                <button type="button" class="btn btn-primary px-4" onclick="submitQuickAddress()" style="border-radius: 10px;">
+                    <i class="bi bi-check-circle me-2"></i>Simpan
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script>
+// =====================================================
+// GLOBAL VARIABLES
+// =====================================================
+let currentSubtotal = {{ subtotal }};
+const ONGKIR = {{ ongkir }};
+const TAX_PERCENT = {{ pajak_persen }};
+let currentDiscount = 0;
+let currentPaymentFee = 0;
+let selectedVoucher = null;
+let voucherDiscountType = null;
+
+// ✅ VOUCHER DARI CART (Pre-selected)
+const preselectedVoucher = "{{ preselected_voucher if preselected_voucher else '' }}";
+
+// Address variables
+let allAddresses = [];
+let selectedAddressId = null;
+let addressModal;
+let selectedPayment = null;
+
+// Item data
+const items = {{ items|tojson }};
+
+// =====================================================
+// INITIALIZE
+// =====================================================
+document.addEventListener('DOMContentLoaded', function() {
+    addressModal = new bootstrap.Modal(document.getElementById('addAddressModal'));
+    loadAddressesForCheckout();
+    
+    // ✅ AUTO SELECT VOUCHER DARI CART
+    if (preselectedVoucher && preselectedVoucher !== '') {
+        // Cari voucher di list
+        const voucherElements = document.querySelectorAll('.voucher-row');
+        voucherElements.forEach(el => {
+            const voucherCode = el.getAttribute('onclick');
+            if (voucherCode && voucherCode.includes(preselectedVoucher)) {
+                // Trigger click otomatis
+                el.click();
+            }
+        });
+    }
+    
+    updateSummary();
+});
+
+// =====================================================
+// ADDRESS MANAGEMENT
+// =====================================================
+
+function loadAddressesForCheckout() {
+    const loading = document.getElementById('addressLoading');
+    const container = document.getElementById('addressCardsContainer');
+    const emptyState = document.getElementById('addressEmptyState');
+    const selector = document.getElementById('addressSelector');
+    
+    loading.style.display = 'block';
+    container.innerHTML = '';
+    emptyState.style.display = 'none';
+    selector.style.display = 'block';
+    
+    fetch('/api/address/get-for-checkout')
+        .then(res => res.json())
+        .then(data => {
+            loading.style.display = 'none';
+            
+            if (data.status === 'success') {
+                allAddresses = data.addresses;
+                
+                if (allAddresses.length === 0) {
+                    emptyState.style.display = 'block';
+                    return;
+                }
+                
+                renderAddressCards();
+                
+                // Auto-select default address
+                const defaultAddr = allAddresses.find(a => a.is_default);
+                if (defaultAddr) {
+                    selectAddress(defaultAddr.id);
+                }
+            } else {
+                showToast('error', data.message);
+            }
+        })
+        .catch(err => {
+            loading.style.display = 'none';
+            console.error('Error loading addresses:', err);
+            showToast('error', 'Gagal memuat alamat');
+        });
+}
+
+function renderAddressCards() {
+    const container = document.getElementById('addressCardsContainer');
+    container.innerHTML = '';
+    
+    allAddresses.forEach(addr => {
+        const isSelected = selectedAddressId === addr.id;
+        
+        const card = `
+            <div class="col-md-6">
+                <div class="address-card ${isSelected ? 'selected' : ''}" 
+                     onclick="selectAddress(${addr.id})">
+                    <div class="d-flex align-items-start gap-2 mb-2">
+                        <span class="badge bg-primary">${addr.label}</span>
+                        ${addr.is_default ? '<span class="badge bg-success"><i class="bi bi-star-fill"></i> Utama</span>' : ''}
+                    </div>
+                    <h6 class="mb-1 fw-bold">${addr.recipient_name}</h6>
+                    <p class="mb-1 text-muted small">
+                        <i class="bi bi-telephone-fill me-1"></i>${addr.phone}
+                    </p>
+                    <p class="mb-1 text-dark small">${addr.full_address}</p>
+                    <small class="text-muted">${addr.city} ${addr.postal_code !== '-' ? '- ' + addr.postal_code : ''}</small>
+                </div>
+            </div>
+        `;
+        
+        container.innerHTML += card;
+    });
+}
+
+function selectAddress(addressId) {
+    selectedAddressId = addressId;
+    
+    const addr = allAddresses.find(a => a.id === addressId);
+    if (!addr) return;
+    
+    document.getElementById('selectedLabel').textContent = addr.label;
+    document.getElementById('selectedName').textContent = addr.recipient_name;
+    document.getElementById('selectedPhone').innerHTML = `<i class="bi bi-telephone-fill me-1"></i>${addr.phone}`;
+    document.getElementById('selectedAddress').textContent = addr.full_address;
+    document.getElementById('selectedCity').textContent = `${addr.city} ${addr.postal_code !== '-' ? '- ' + addr.postal_code : ''}`;
+    
+    const defaultBadge = document.getElementById('selectedDefaultBadge');
+    if (addr.is_default) {
+        defaultBadge.style.display = 'inline-block';
+    } else {
+        defaultBadge.style.display = 'none';
+    }
+    
+    document.getElementById('selectedAddressCard').style.display = 'block';
+    document.getElementById('addressSelector').style.display = 'none';
+    
+    renderAddressCards();
+}
+
+function showAddressSelector() {
+    document.getElementById('addressSelector').style.display = 'block';
+    renderAddressCards();
+}
+
+function openAddressModal() {
+    document.getElementById('quickAddressForm').reset();
+    addressModal.show();
+}
+
+function submitQuickAddress() {
+    const form = document.getElementById('quickAddressForm');
+    
+    if (!form.checkValidity()) {
+        form.reportValidity();
+        return;
+    }
+    
+    const data = {
+        label: document.getElementById('quickLabel').value,
+        recipient_name: document.getElementById('quickName').value,
+        phone: document.getElementById('quickPhone').value,
+        city: document.getElementById('quickCity').value,
+        full_address: document.getElementById('quickAddress').value,
+        postal_code: document.getElementById('quickPostal').value,
+        is_default: document.getElementById('quickDefault').checked
+    };
+    
+    Swal.fire({
+        title: 'Menyimpan...',
+        allowOutsideClick: false,
+        didOpen: () => Swal.showLoading()
+    });
+    
+    fetch('/api/address/quick-add', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data)
+    })
+    .then(res => res.json())
+    .then(data => {
+        Swal.close();
+        
+        if (data.status === 'success') {
+            addressModal.hide();
+            
+            Swal.fire({
+                icon: 'success',
+                title: 'Berhasil!',
+                text: data.message,
+                timer: 2000,
+                showConfirmButton: false
+            });
+            
+            allAddresses.push(data.address);
+            selectAddress(data.address.id);
+        } else {
+            Swal.fire('Error', data.message, 'error');
+        }
+    })
+    .catch(err => {
+        Swal.close();
+        console.error('Error adding address:', err);
+        Swal.fire('Error', 'Gagal menambahkan alamat', 'error');
+    });
+}
+
+// =====================================================
+// VOUCHER & PAYMENT
+// =====================================================
+
+function selectVoucher(code, discountValue, discountType) {
+    document.querySelectorAll('[id^="voucher-icon-"]').forEach(icon => {
+        icon.className = 'bi bi-circle';
+    });
+    
+    document.querySelectorAll('.voucher-item').forEach(item => {
+        item.classList.remove('selected');
+    });
+    
+    if (code === null) {
+        selectedVoucher = null;
+        currentDiscount = 0;
+        voucherDiscountType = null;
+        document.getElementById('voucher-icon-none').className = 'bi bi-check-circle-fill';
+        document.querySelector('.voucher-item:last-child').classList.add('selected');
+    } else {
+        selectedVoucher = code;
+        voucherDiscountType = discountType;
+        
+        if (discountType === 'percentage') {
+            currentDiscount = Math.floor(currentSubtotal * discountValue / 100);
+        } else if (discountType === 'fixed') {
+            currentDiscount = discountValue;
+        } else if (discountType === 'shipping') {
+            currentDiscount = ONGKIR;
+        }
+        
+        const iconEl = document.getElementById(`voucher-icon-${code}`);
+        iconEl.className = 'bi bi-check-circle-fill';
+        iconEl.parentElement.classList.add('selected');
+    }
+    
+    updateSummary();
+}
+
+function toggleVouchers() {
+    const hiddenVouchers = document.querySelectorAll('.hideable-voucher');
+    const btn = document.getElementById('btnToggleVoucher');
+    const isShowing = hiddenVouchers[0].classList.contains('d-none');
+
+    hiddenVouchers.forEach(v => {
+        if (isShowing) {
+            v.classList.remove('d-none');
+            // Tambahin animasi fade in dikit biar smooth
+            v.style.animation = 'fadeIn 0.3s ease';
+        } else {
+            v.classList.add('d-none');
+        }
+    });
+
+    // Ubah teks tombol
+    if (isShowing) {
+        btn.innerHTML = '<i class="bi bi-chevron-up me-1"></i> Sembunyikan';
+    } else {
+        btn.innerHTML = `<i class="bi bi-chevron-down me-1"></i> Lihat Semua Voucher (${document.querySelectorAll('.voucher-row').length})`;
+    }
+}
+
+function selectPayment(paymentId, fee) {
+    document.querySelectorAll('[id^="payment-icon-"]').forEach(icon => {
+        icon.className = 'bi bi-circle';
+    });
+    
+    document.querySelectorAll('.payment-item').forEach(item => {
+        item.classList.remove('selected');
+    });
+    
+    selectedPayment = paymentId;
+    currentPaymentFee = fee;
+    
+    const iconEl = document.getElementById(`payment-icon-${paymentId}`);
+    iconEl.className = 'bi bi-check-circle-fill';
+    iconEl.parentElement.classList.add('selected');
+    
+    updateSummary();
+}
+
+function updateSummary() {
+    const tax = Math.floor(currentSubtotal * TAX_PERCENT / 100);
+    const total = currentSubtotal + ONGKIR + tax + currentPaymentFee - currentDiscount;
+    
+    document.getElementById('summarySubtotal').textContent = 'Rp ' + currentSubtotal.toLocaleString('id-ID');
+    document.getElementById('summaryTax').textContent = 'Rp ' + tax.toLocaleString('id-ID');
+    
+    if (currentPaymentFee > 0) {
+        document.getElementById('paymentFeeRow').style.display = 'flex';
+        document.getElementById('summaryPaymentFee').textContent = 'Rp ' + currentPaymentFee.toLocaleString('id-ID');
+    } else {
+        document.getElementById('paymentFeeRow').style.display = 'none';
+    }
+    
+    if (currentDiscount > 0) {
+        document.getElementById('discountRow').style.display = 'flex';
+        document.getElementById('summaryDiscount').textContent = '- Rp ' + currentDiscount.toLocaleString('id-ID');
+    } else {
+        document.getElementById('discountRow').style.display = 'none';
+    }
+    
+    document.getElementById('summaryTotal').textContent = 'Rp ' + total.toLocaleString('id-ID');
+}
+
+// =====================================================
+// PROCESS CHECKOUT
+// =====================================================
+
+function processCheckout() {
+    // Validasi alamat
+    if (!selectedAddressId) {
+        Swal.fire({
+            icon: 'warning',
+            title: 'Alamat Belum Dipilih',
+            text: 'Pilih alamat pengiriman terlebih dahulu',
+            confirmButtonColor: '#ff6b6b'
+        });
+        return;
+    }
+    
+    const selectedAddr = allAddresses.find(a => a.id === selectedAddressId);
+    if (!selectedAddr) {
+        Swal.fire({
+            icon: 'error',
+            title: 'Error',
+            text: 'Alamat tidak valid',
+            confirmButtonColor: '#ff6b6b'
+        });
+        return;
+    }
+    
+    // Validasi payment
+    if (!selectedPayment) {
+        Swal.fire({
+            icon: 'warning',
+            title: 'Metode Pembayaran',
+            text: 'Pilih metode pembayaran terlebih dahulu',
+            confirmButtonColor: '#ff6b6b'
+        });
+        return;
+    }
+    
+    // Show loading
+    Swal.fire({
+        title: 'Memproses Pembayaran',
+        html: 'Mohon tunggu sebentar...',
+        allowOutsideClick: false,
+        didOpen: () => {
+            Swal.showLoading();
+        }
+    });
+    
+    // Prepare data
+    const cartIds = items.map(item => item.cart_id);
+    const shippingAddress = {
+        recipient_name: selectedAddr.recipient_name,
+        phone: selectedAddr.phone,
+        address: selectedAddr.full_address,
+        city: selectedAddr.city,
+        postal_code: selectedAddr.postal_code || '00000'
+    };
+    
+    // Send to backend
+    fetch('/api/checkout/process', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+            cart_ids: cartIds,
+            shipping_address: shippingAddress,
+            voucher_code: selectedVoucher,
+            payment_method: selectedPayment
+        })
+    })
+    .then(res => res.json())
+    .then(data => {
+        Swal.close();
+        
+        if (data.status === 'success') {
+            fetch('/api/cart/clear', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    item_ids: data.cart_ids
+                })
+            })
+            .then(() => {
+                window.location.href = `/payment-instruction?data=${encodeURIComponent(JSON.stringify(data.payment_data))}`;
+            });
+            
+        } else {
+            Swal.fire({
+                icon: 'error',
+                title: 'Gagal',
+                text: data.message,
+                confirmButtonColor: '#ff6b6b'
+            });
+        }
+    })
+    .catch(err => {
+        Swal.close();
+        console.error(err);
+        Swal.fire({
+            icon: 'error',
+            title: 'Error',
+            text: 'Koneksi bermasalah',
+            confirmButtonColor: '#ff6b6b'
+        });
+    });
+}
+
+function showToast(type, message) {
+    const bgColor = type === 'success' ? '#28a745' : 
+                    type === 'warning' ? '#ffc107' : 
+                    type === 'error' ? '#dc3545' : '#6c757d';
+    
+    Swal.fire({
+        toast: true,
+        position: 'top-end',
+        icon: type,
+        title: message,
+        showConfirmButton: false,
+        timer: 3000,
+        timerProgressBar: true,
+        background: bgColor,
+        color: '#ffffff'
+    });
+}
+</script>
+{% endblock %}

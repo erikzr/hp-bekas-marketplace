@@ -1,0 +1,760 @@
+{% extends "base.html" %}
+
+{% block title %}Edit Iklan - {{ product.name }}{% endblock %}
+
+{% block extra_css %}
+<style>
+    .color-card { width: 200px; border: 2px solid #dee2e6; border-radius: 8px; overflow: hidden; transition: all 0.3s; position: relative; }
+    .color-card:hover { border-color: #ff6b6b; box-shadow: 0 4px 12px rgba(255, 107, 107, 0.2); transform: translateY(-2px); }
+    .color-card-header { padding: 10px; background: #f8f9fa; display: flex; align-items: center; justify-content: space-between; }
+    .color-dot { width: 30px; height: 30px; border-radius: 50%; border: 2px solid white; box-shadow: 0 2px 4px rgba(0,0,0,0.2); }
+    .color-card-body { position: relative; height: 150px; background: #f5f5f5; display: flex; align-items: center; justify-content: center; transition: all 0.2s; }
+    .color-card-body:hover::after { content: '✏️ Klik untuk edit'; position: absolute; bottom: 10px; left: 50%; transform: translateX(-50%); background: rgba(0,0,0,0.8); color: white; padding: 5px 10px; border-radius: 4px; font-size: 11px; white-space: nowrap; }
+    .color-card-body img { width: 100%; height: 100%; object-fit: cover; }
+    .color-badge { position: absolute; top: 5px; left: 5px; background: rgba(0,0,0,0.7); color: white; padding: 2px 8px; border-radius: 4px; font-size: 11px; }
+    .storage-badge { display: inline-block; padding: 8px 16px; background: white; border: 2px solid #dee2e6; border-radius: 6px; font-weight: 600; transition: all 0.2s; position: relative; }
+    .storage-badge:hover { border-color: #ff6b6b; background: #fff5f5; transform: translateY(-1px); }
+    .storage-badge span:first-child { cursor: pointer; }
+    .storage-badge .remove-btn { margin-left: 8px; color: #dc3545; cursor: pointer; }
+    .variant-table { font-size: 14px; }
+    .variant-table td { vertical-align: middle; }
+    .variant-color-cell { display: flex; align-items: center; gap: 8px; }
+    .variant-color-dot { width: 24px; height: 24px; border-radius: 50%; border: 2px solid #dee2e6; flex-shrink: 0; }
+    .variant-row-disabled { background: #f8f9fa; opacity: 0.6; }
+    .variant-row-disabled input { pointer-events: none; }
+    .info-box { background: linear-gradient(135deg, #fff3cd 0%, #fff9e6 100%); border-left: 4px solid #ffc107; padding: 15px; border-radius: 6px; }
+    
+    /* Modal Custom Styling */
+    .modal-content { border: none; border-radius: 12px; }
+    .modal-header { border-top-left-radius: 12px; border-top-right-radius: 12px; }
+    #editColorPreview { box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<!-- MODAL EDIT WARNA -->
+<div class="modal fade" id="editColorModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title"><i class="bi bi-palette-fill"></i> Edit Warna</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-3">
+                    <label class="form-label fw-bold">Nama Warna</label>
+                    <input type="text" id="editColorName" class="form-control" placeholder="Contoh: Midnight Black">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-bold">Pilih Warna</label>
+                    <div class="d-flex align-items-center gap-3">
+                        <input type="color" id="editColorCode" class="form-control form-control-color" style="width: 80px; height: 50px;">
+                        <input type="text" id="editColorHex" class="form-control" placeholder="#000000" style="width: 120px;" readonly>
+                        <div id="editColorPreview" style="width: 50px; height: 50px; border-radius: 8px; border: 2px solid #dee2e6;"></div>
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-bold">Ganti Foto? <span class="badge bg-secondary">Opsional</span></label>
+                    <input type="file" id="editColorImages" class="form-control" accept="image/*" multiple>
+                    <small class="text-muted">Kosongkan jika tidak ingin mengganti foto</small>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+                <button type="button" class="btn btn-primary" onclick="saveColorEdit()"><i class="bi bi-save"></i> Simpan</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL EDIT STORAGE -->
+<div class="modal fade" id="editStorageModal" tabindex="-1">
+    <div class="modal-dialog modal-sm">
+        <div class="modal-content">
+            <div class="modal-header bg-info text-white">
+                <h5 class="modal-title"><i class="bi bi-hdd-fill"></i> Edit Storage</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-3">
+                    <label class="form-label fw-bold">Nama Storage</label>
+                    <input type="text" id="editStorageName" class="form-control" placeholder="Contoh: 256GB">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+                <button type="button" class="btn btn-info" onclick="saveStorageEdit()"><i class="bi bi-save"></i> Simpan</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container mt-4 mb-5">
+    <div class="row justify-content-center">
+        <div class="col-md-10">
+            <div class="card border-0 shadow-sm p-4">
+                <h3 class="fw-bold mb-4 text-primary"><i class="bi bi-pencil-square"></i> Edit Iklan HP</h3>
+                
+                <form action="{{ url_for('seller_edit_product', product_id=product.id) }}" method="POST" id="productForm" enctype="multipart/form-data">
+                    
+                    <!-- DATA DASAR -->
+                    <div class="card border-0 bg-light mb-4">
+                        <div class="card-body">
+                            <h5 class="fw-bold mb-3"><i class="bi bi-info-circle"></i> Informasi Dasar</h5>
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <label class="form-label fw-bold">Brand HP</label>
+                                    <select name="brand" class="form-select" required>
+                                        <option value="">Pilih Brand...</option>
+                                        {% for b in ['Apple', 'Samsung', 'Xiaomi', 'Oppo', 'Vivo', 'Realme'] %}
+                                        <option value="{{ b }}" {{ 'selected' if product.brand == b }}>{{ b }}</option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label fw-bold">Kondisi</label>
+                                    <select name="condition" class="form-select" required>
+                                        {% for c in ['Baru', 'Like New', 'Sangat Baik', 'Baik'] %}
+                                        <option value="{{ c }}" {{ 'selected' if product.condition == c }}>{{ c }}</option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                                <div class="col-12">
+                                    <label class="form-label fw-bold">Nama Model</label>
+                                    <input type="text" name="name" class="form-control" value="{{ product.name }}" required>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- HARGA & DESKRIPSI -->
+                    <div class="card border-0 bg-light mb-4">
+                        <div class="card-body">
+                            <h5 class="fw-bold mb-3"><i class="bi bi-cash-stack"></i> Harga & Deskripsi</h5>
+                            <div class="mb-3">
+                                <label class="form-label fw-bold">Harga Dasar (Rp)</label>
+                                <div class="input-group">
+                                    <span class="input-group-text">Rp</span>
+                                    <input type="text" id="display_price" class="form-control" value="{{ product.price | rupiah }}" required>
+                                </div>
+                                <input type="hidden" name="price" id="real_price" value="{{ product.price }}">
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label fw-bold">Deskripsi</label>
+                                <textarea name="description" class="form-control" rows="4" required>{{ product.description }}</textarea>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- FOTO UTAMA -->
+                    <div class="card border-0 bg-light mb-4">
+                        <div class="card-body">
+                            <h5 class="fw-bold mb-3"><i class="bi bi-image"></i> Foto Utama (Sampul)</h5>
+                            <div class="d-flex align-items-center gap-3">
+                                <img id="main-preview" src="{{ url_for('static', filename='uploads/' + product.image) }}" 
+                                     class="rounded border" style="width: 100px; height: 100px; object-fit: cover;">
+                                <input type="file" name="image" id="mainInput" class="form-control" accept="image/*">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- GALERI FOTO -->
+                    <div class="card border-0 bg-light mb-4">
+                        <div class="card-body">
+                            <h5 class="fw-bold mb-3"><i class="bi bi-images"></i> Galeri Foto Umum</h5>
+                            <div class="d-flex flex-wrap gap-2 mb-3" id="existingGallery">
+                                {% for img in product.additional_images %}
+                                {% if not img.color_variant %}
+                                <div class="position-relative" data-img-id="{{ img.id }}" style="width: 100px; height: 100px;">
+                                    <img src="{{ url_for('static', filename='uploads/' + img.image_name) }}" 
+                                         class="img-thumbnail w-100 h-100" style="object-fit: cover;">
+                                    <button type="button" 
+                                            onclick="markForDeletion({{ img.id }})"
+                                            class="btn btn-danger btn-sm position-absolute top-0 start-100 translate-middle rounded-circle"
+                                            style="padding: 2px 6px; font-size: 10px;">
+                                        <i class="bi bi-x"></i>
+                                    </button>
+                                </div>
+                                {% endif %}
+                                {% endfor %}
+                            </div>
+                            <label class="form-label fw-bold text-primary">Tambah Foto Baru</label>
+                            <input type="file" name="images" class="form-control" accept="image/*" multiple>
+                            <input type="hidden" name="deleted_images" id="deleted_images">
+                        </div>
+                    </div>
+
+                    <!-- VARIAN -->
+                    <div class="card border-0 bg-light mb-4">
+                        <div class="card-body">
+                            <h5 class="fw-bold mb-3"><i class="bi bi-palette"></i> Varian Produk</h5>
+                            
+                            <div class="info-box mb-4">
+                                <strong><i class="bi bi-lightbulb-fill"></i> Mode Edit:</strong> Data varian lama sudah dimuat. Kamu bisa: (1) Edit warna/storage/stok, (2) Tambah varian baru, (3) Hapus varian dengan tombol ❌
+                            </div>
+                            
+                            <!-- STEP 1: WARNA -->
+                            <div class="mb-4 p-3 border rounded bg-white">
+                                <div class="mb-3"><h6 class="fw-bold"><i class="bi bi-palette-fill"></i> Warna & Foto Per Warna</h6></div>
+                                <div class="row g-2 mb-3">
+                                    <div class="col-md-3"><input type="text" id="colorName" class="form-control" placeholder="Nama warna"></div>
+                                    <div class="col-md-2"><input type="color" id="colorCode" class="form-control form-control-color w-100" value="#000000"></div>
+                                    <div class="col-md-5"><input type="file" id="colorImages" class="form-control" accept="image/*" multiple></div>
+                                    <div class="col-md-2"><button type="button" class="btn btn-success w-100" onclick="addColor()"><i class="bi bi-plus-lg"></i></button></div>
+                                </div>
+                                <div id="colorList" class="d-flex flex-wrap gap-3"></div>
+                                <input type="hidden" name="colors" id="colorsData">
+                            </div>
+                            
+                            <!-- STEP 2: STORAGE -->
+                            <div class="mb-4 p-3 border rounded bg-white">
+                                <div class="mb-3"><h6 class="fw-bold"><i class="bi bi-hdd-fill"></i> Storage / Kapasitas</h6></div>
+                                <div class="row g-2 mb-3">
+                                    <div class="col-md-10"><input type="text" id="storageName" class="form-control" placeholder="128GB, 256GB..."></div>
+                                    <div class="col-md-2"><button type="button" class="btn btn-success w-100" onclick="addStorage()"><i class="bi bi-plus-lg"></i></button></div>
+                                </div>
+                                <div id="storageList" class="d-flex flex-wrap gap-2"></div>
+                                <input type="hidden" name="storages" id="storagesData">
+                            </div>
+                            
+                            <!-- STEP 3: TABEL VARIAN -->
+                            <div class="p-3 border rounded bg-white">
+                                <div class="mb-3"><h6 class="fw-bold"><i class="bi bi-table"></i> Tabel Varian (Stok & Harga)</h6></div>
+                                <div class="table-responsive">
+                                    <table class="table table-sm table-bordered variant-table">
+                                        <thead class="table-light">
+                                            <tr>
+                                                <th width="30%">Warna</th>
+                                                <th width="20%">Storage</th>
+                                                <th width="15%">Stok</th>
+                                                <th width="25%">Tambah Harga</th>
+                                                <th width="10%">Aksi</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="variantTableBody"></tbody>
+                                    </table>
+                                </div>
+                                <input type="hidden" name="variants" id="variantsData">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- SPESIFIKASI -->
+                    <div class="card border-0 bg-light mb-4">
+                        <div class="card-body">
+                            <h5 class="fw-bold mb-3"><i class="bi bi-cpu"></i> Spesifikasi Teknis</h5>
+                            <div id="specsList"></div>
+                            <button type="button" class="btn btn-sm btn-outline-secondary" onclick="addSpec()"><i class="bi bi-plus-circle"></i> Tambah</button>
+                            <input type="hidden" name="specifications" id="specificationsData">
+                        </div>
+                    </div>
+
+                    <!-- SUBMIT -->
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-primary btn-lg fw-bold"><i class="bi bi-save"></i> Simpan Perubahan</button>
+                        <a href="{{ url_for('seller_dashboard') }}" class="btn btn-link">Batal</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// ===== GLOBAL VARIABLES =====
+let colors = {{ colors | tojson }};
+let storages = {{ storages | tojson }};
+let variants = {{ variants | tojson }};
+let specifications = {{ specifications | tojson }};
+let deletedImages = [];
+let currentEditColorIndex = -1;
+let currentEditStorageIndex = -1;
+
+// ===== INITIALIZE ON PAGE LOAD =====
+window.addEventListener('DOMContentLoaded', function() {
+    renderColors();
+    renderStorages();
+    generateVariants();
+    renderSpecs();
+    
+    // Setup price input
+    const displayPrice = document.getElementById('display_price');
+    displayPrice.addEventListener('input', function() {
+        const cursorPos = this.selectionStart;
+        const oldLength = this.value.length;
+        let numberString = this.value.replace(/[^0-9]/g, '');
+        document.getElementById('real_price').value = numberString;
+        const formatted = numberString ? formatNumber(numberString) : '';
+        this.value = formatted;
+        const newLength = formatted.length;
+        const diff = newLength - oldLength;
+        this.setSelectionRange(cursorPos + diff, cursorPos + diff);
+    });
+    
+    // Setup main image preview
+    document.getElementById('mainInput').addEventListener('change', function(e) {
+        const [file] = e.target.files;
+        if (file) {
+            document.getElementById('main-preview').src = URL.createObjectURL(file);
+        }
+    });
+    
+    // Setup color picker sync in edit modal
+    const editColorCode = document.getElementById('editColorCode');
+    const editColorHex = document.getElementById('editColorHex');
+    const editColorPreview = document.getElementById('editColorPreview');
+    
+    editColorCode.addEventListener('input', function() {
+        editColorHex.value = this.value.toUpperCase();
+        editColorPreview.style.background = this.value;
+    });
+});
+
+// ===== COLOR FUNCTIONS =====
+function addColor() {
+    const colorName = document.getElementById('colorName').value.trim();
+    const colorCode = document.getElementById('colorCode').value;
+    const fileInput = document.getElementById('colorImages');
+    
+    if (!colorName) { alert('❌ Nama warna kosong!'); return; }
+    if (!fileInput.files || fileInput.files.length === 0) { alert('❌ Upload minimal 1 foto!'); return; }
+    if (colors.some(c => c.name.toLowerCase() === colorName.toLowerCase())) { alert('❌ Warna sudah ada!'); return; }
+    
+    const imagePromises = Array.from(fileInput.files).map(file => 
+        new Promise(resolve => {
+            const reader = new FileReader();
+            reader.onload = e => resolve(e.target.result);
+            reader.readAsDataURL(file);
+        })
+    );
+    
+    Promise.all(imagePromises).then(images => {
+        colors.push({
+            name: colorName,
+            code: colorCode,
+            images: images,
+            imageCount: images.length
+        });
+        renderColors();
+        generateVariants();
+        document.getElementById('colorName').value = '';
+        document.getElementById('colorCode').value = '#000000';
+        fileInput.value = '';
+    });
+}
+
+function editColor(index) {
+    currentEditColorIndex = index;
+    const color = colors[index];
+    
+    // Populate modal with current data
+    document.getElementById('editColorName').value = color.name;
+    document.getElementById('editColorCode').value = color.code;
+    document.getElementById('editColorHex').value = color.code.toUpperCase();
+    document.getElementById('editColorPreview').style.background = color.code;
+    document.getElementById('editColorImages').value = '';
+    
+    // Show modal
+    const modal = new bootstrap.Modal(document.getElementById('editColorModal'));
+    modal.show();
+}
+
+function saveColorEdit() {
+    if (currentEditColorIndex === -1) return;
+    
+    const newName = document.getElementById('editColorName').value.trim();
+    const newCode = document.getElementById('editColorCode').value;
+    const fileInput = document.getElementById('editColorImages');
+    
+    // Validation
+    if (!newName) {
+        alert('❌ Nama warna tidak boleh kosong!');
+        return;
+    }
+    
+    // Check duplicate (except current)
+    if (colors.some((c, i) => i !== currentEditColorIndex && c.name.toLowerCase() === newName.toLowerCase())) {
+        alert('❌ Nama warna sudah dipakai!');
+        return;
+    }
+    
+    const color = colors[currentEditColorIndex];
+    const oldName = color.name;
+    
+    // Update name and code
+    color.name = newName;
+    color.code = newCode;
+    
+    // If new photos uploaded
+    if (fileInput.files && fileInput.files.length > 0) {
+        const imagePromises = Array.from(fileInput.files).map(file => 
+            new Promise(resolve => {
+                const reader = new FileReader();
+                reader.onload = e => resolve(e.target.result);
+                reader.readAsDataURL(file);
+            })
+        );
+        
+        Promise.all(imagePromises).then(images => {
+            color.images = images;
+            color.imageCount = images.length;
+            finalizeColorEdit(oldName, newName);
+        });
+    } else {
+        finalizeColorEdit(oldName, newName);
+    }
+}
+
+function finalizeColorEdit(oldName, newName) {
+    // Update variant names
+    updateVariantNames(oldName, newName);
+    
+    // Update variant color codes
+    variants.forEach(v => {
+        if (v.color === newName) {
+            v.colorCode = colors[currentEditColorIndex].code;
+        }
+    });
+    
+    // Re-render
+    renderColors();
+    generateVariants();
+    
+    // Close modal
+    const modal = bootstrap.Modal.getInstance(document.getElementById('editColorModal'));
+    modal.hide();
+    
+    currentEditColorIndex = -1;
+}
+
+function updateVariantNames(oldName, newName) {
+    variants.forEach(v => {
+        if (v.color === oldName) {
+            v.color = newName;
+        }
+    });
+}
+
+function removeColor(index) {
+    if (confirm('Hapus warna ini? Semua varian dengan warna ini akan dihapus!')) {
+        colors.splice(index, 1);
+        renderColors();
+        generateVariants();
+    }
+}
+
+function renderColors() {
+    const colorList = document.getElementById('colorList');
+    if (colors.length === 0) {
+        colorList.innerHTML = '<small class="text-muted">Belum ada warna</small>';
+    } else {
+        colorList.innerHTML = colors.map((c, i) => `
+            <div class="color-card">
+                <div class="color-card-header">
+                    <div class="d-flex align-items-center gap-2">
+                        <div class="color-dot" style="background: ${c.code};"></div>
+                        <strong style="font-size: 13px;">${c.name}</strong>
+                    </div>
+                    <div class="d-flex gap-1">
+                        <button type="button" class="btn btn-sm btn-primary" onclick="editColor(${i})" style="padding: 2px 8px;" title="Edit">
+                            <i class="bi bi-pencil"></i>
+                        </button>
+                        <button type="button" class="btn btn-sm btn-danger" onclick="removeColor(${i})" style="padding: 2px 8px;" title="Hapus">
+                            <i class="bi bi-x"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="color-card-body" onclick="editColor(${i})" style="cursor: pointer;">
+                    <img src="${c.images[0]}" alt="${c.name}">
+                    <span class="color-badge">${c.imageCount} foto</span>
+                </div>
+            </div>
+        `).join('');
+    }
+    document.getElementById('colorsData').value = JSON.stringify(colors);
+}
+
+// ===== STORAGE FUNCTIONS =====
+function addStorage() {
+    const storageName = document.getElementById('storageName').value.trim();
+    if (!storageName) { alert('❌ Storage kosong!'); return; }
+    if (storages.includes(storageName)) { alert('❌ Storage sudah ada!'); return; }
+    
+    storages.push(storageName);
+    renderStorages();
+    generateVariants();
+    document.getElementById('storageName').value = '';
+}
+
+function editStorage(index) {
+    currentEditStorageIndex = index;
+    const storage = storages[index];
+    
+    // Populate modal
+    document.getElementById('editStorageName').value = storage;
+    
+    // Show modal
+    const modal = new bootstrap.Modal(document.getElementById('editStorageModal'));
+    modal.show();
+}
+
+function saveStorageEdit() {
+    if (currentEditStorageIndex === -1) return;
+    
+    const newStorage = document.getElementById('editStorageName').value.trim();
+    
+    // Validation
+    if (!newStorage) {
+        alert('❌ Storage tidak boleh kosong!');
+        return;
+    }
+    
+    // Check duplicate (except current)
+    if (storages.some((s, i) => i !== currentEditStorageIndex && s === newStorage)) {
+        alert('❌ Storage sudah ada!');
+        return;
+    }
+    
+    const oldStorage = storages[currentEditStorageIndex];
+    storages[currentEditStorageIndex] = newStorage;
+    
+    // Update variants
+    variants.forEach(v => {
+        if (v.storage === oldStorage) {
+            v.storage = newStorage;
+        }
+    });
+    
+    // Re-render
+    renderStorages();
+    generateVariants();
+    
+    // Close modal
+    const modal = bootstrap.Modal.getInstance(document.getElementById('editStorageModal'));
+    modal.hide();
+    
+    currentEditStorageIndex = -1;
+}
+
+function removeStorage(index) {
+    if (confirm('Hapus storage ini? Semua varian dengan storage ini akan dihapus!')) {
+        storages.splice(index, 1);
+        renderStorages();
+        generateVariants();
+    }
+}
+
+function renderStorages() {
+    const storageList = document.getElementById('storageList');
+    if (storages.length === 0) {
+        storageList.innerHTML = '<small class="text-muted">Belum ada storage</small>';
+    } else {
+        storageList.innerHTML = storages.map((s, i) => `
+            <div class="storage-badge" title="Klik untuk edit">
+                <span onclick="editStorage(${i})" style="cursor: pointer;">${s}</span>
+                <span class="remove-btn" onclick="event.stopPropagation(); removeStorage(${i})">
+                    <i class="bi bi-x-circle-fill"></i>
+                </span>
+            </div>
+        `).join('');
+    }
+    document.getElementById('storagesData').value = JSON.stringify(storages);
+}
+
+// ===== VARIANT FUNCTIONS =====
+function generateVariants() {
+    const tbody = document.getElementById('variantTableBody');
+    
+    if (colors.length === 0 || storages.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="5" class="text-center text-muted py-3">Tambah warna & storage dulu</td></tr>';
+        variants = [];
+        return;
+    }
+    
+    // Preserve existing variants
+    const newVariants = [];
+    colors.forEach(c => {
+        storages.forEach(s => {
+            const existing = variants.find(v => v.color === c.name && v.storage === s);
+            if (existing) {
+                newVariants.push(existing);
+            } else {
+                newVariants.push({
+                    color: c.name,
+                    colorCode: c.code,
+                    storage: s,
+                    stock: 0,
+                    priceAdjustment: 0,
+                    enabled: true
+                });
+            }
+        });
+    });
+    variants = newVariants;
+    
+    tbody.innerHTML = variants.map((v, i) => `
+        <tr class="${!v.enabled ? 'variant-row-disabled' : ''}">
+            <td>
+                <div class="variant-color-cell">
+                    <div class="variant-color-dot" style="background: ${v.colorCode};"></div>
+                    <span>${v.color}</span>
+                </div>
+            </td>
+            <td><strong>${v.storage}</strong></td>
+            <td>
+                <input type="number" class="form-control form-control-sm" 
+                       value="${v.stock}" min="0" 
+                       onchange="updateVariantStock(${i}, this.value)"
+                       ${!v.enabled ? 'disabled' : ''}>
+            </td>
+            <td>
+                <div class="input-group input-group-sm">
+                    <span class="input-group-text">+Rp</span>
+                    <input type="text" class="form-control" 
+                           value="${v.priceAdjustment > 0 ? formatNumber(v.priceAdjustment) : ''}"
+                           oninput="formatPriceInput(this, ${i})"
+                           placeholder="0"
+                           ${!v.enabled ? 'disabled' : ''}>
+                </div>
+            </td>
+            <td>
+                <button type="button" 
+                        class="btn btn-sm ${v.enabled ? 'btn-danger' : 'btn-success'}"
+                        onclick="toggleVariant(${i})"
+                        title="${v.enabled ? 'Hapus' : 'Aktifkan'}">
+                    <i class="bi bi-${v.enabled ? 'trash' : 'arrow-counterclockwise'}"></i>
+                </button>
+            </td>
+        </tr>
+    `).join('');
+    
+    updateVariantsData();
+}
+
+function toggleVariant(index) {
+    variants[index].enabled = !variants[index].enabled;
+    if (!variants[index].enabled) {
+        variants[index].stock = 0;
+    }
+    generateVariants();
+}
+
+function updateVariantStock(index, value) {
+    variants[index].stock = parseInt(value) || 0;
+    updateVariantsData();
+}
+
+function formatPriceInput(input, index) {
+    const cursorPos = input.selectionStart;
+    const oldLength = input.value.length;
+    const cleanValue = input.value.replace(/\D/g, '');
+    const formatted = cleanValue ? formatNumber(cleanValue) : '';
+    input.value = formatted;
+    variants[index].priceAdjustment = parseInt(cleanValue) || 0;
+    
+    const newLength = formatted.length;
+    const diff = newLength - oldLength;
+    input.setSelectionRange(cursorPos + diff, cursorPos + diff);
+    
+    updateVariantsData();
+}
+
+function updateVariantsData() {
+    document.getElementById('variantsData').value = JSON.stringify(variants.filter(v => v.enabled));
+}
+
+// ===== SPECIFICATION FUNCTIONS =====
+function addSpec() {
+    const specId = Date.now();
+    specifications.push({ id: specId, key: '', value: '' });
+    renderSpecs();
+}
+
+function removeSpec(id) {
+    specifications = specifications.filter(s => s.id !== id);
+    renderSpecs();
+}
+
+function updateSpec(id, field, value) {
+    const spec = specifications.find(s => s.id === id);
+    if (spec) spec[field] = value;
+    updateSpecsData();
+}
+
+function updateSpecsData() {
+    const validSpecs = specifications.filter(s => s.key && s.value);
+    document.getElementById('specificationsData').value = JSON.stringify(validSpecs);
+}
+
+function renderSpecs() {
+    const specsList = document.getElementById('specsList');
+    if (specifications.length === 0) {
+        specsList.innerHTML = '<small class="text-muted">Belum ada spesifikasi</small>';
+        return;
+    }
+    
+    // Add IDs to existing specs if they don't have one
+    specifications.forEach(s => {
+        if (!s.id) s.id = Date.now() + Math.random();
+    });
+    
+    specsList.innerHTML = specifications.map(s => `
+        <div class="row g-2 mb-2">
+            <div class="col-md-4">
+                <input type="text" class="form-control form-control-sm" 
+                       placeholder="Nama" value="${s.key}"
+                       oninput="updateSpec(${s.id}, 'key', this.value)">
+            </div>
+            <div class="col-md-7">
+                <input type="text" class="form-control form-control-sm" 
+                       placeholder="Nilai" value="${s.value}"
+                       oninput="updateSpec(${s.id}, 'value', this.value)">
+            </div>
+            <div class="col-md-1">
+                <button type="button" class="btn btn-danger btn-sm w-100" 
+                        onclick="removeSpec(${s.id})">
+                    <i class="bi bi-trash"></i>
+                </button>
+            </div>
+        </div>
+    `).join('');
+}
+
+// ===== GALLERY DELETE FUNCTIONS =====
+function markForDeletion(imgId) {
+    if (confirm('Hapus foto ini?')) {
+        deletedImages.push(imgId);
+        document.getElementById('deleted_images').value = deletedImages.join(',');
+        const element = document.querySelector(`[data-img-id="${imgId}"]`);
+        if (element) element.remove();
+    }
+}
+
+// ===== UTILITY FUNCTIONS =====
+function formatNumber(num) {
+    return parseInt(num).toLocaleString('id-ID');
+}
+
+// ===== FORM VALIDATION =====
+document.getElementById('productForm').addEventListener('submit', function(e) {
+    if (colors.length === 0) {
+        e.preventDefault();
+        alert('❌ Minimal 1 warna!');
+        return;
+    }
+    if (storages.length === 0) {
+        e.preventDefault();
+        alert('❌ Minimal 1 storage!');
+        return;
+    }
+    const enabledVariants = variants.filter(v => v.enabled);
+    const totalStock = enabledVariants.reduce((sum, v) => sum + v.stock, 0);
+    if (totalStock === 0) {
+        e.preventDefault();
+        alert('❌ Minimal 1 varian harus ada stok!');
+        return;
+    }
+});
+</script>
+{% endblock %}

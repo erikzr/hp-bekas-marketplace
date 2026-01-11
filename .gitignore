@@ -1,0 +1,27 @@
+# Virtual Environment
+env/
+venv/
+__pycache__/
+
+# Database
+instance/
+*.db
+
+# ✅ JANGAN UPLOAD FILE .env (PENTING!)
+.env
+
+# Upload Folder
+static/uploads/*
+!static/uploads/.gitkeep
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Cloudflare & Ngrok
+cloudflared*
+ngrok*

@@ -1,0 +1,196 @@
+{% extends "base.html" %}
+
+{% block title %}Daftar - HP Bekas Marketplace{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* 1. Samakan Background & Centering */
+    body {
+        background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%) !important;
+        margin: 0;
+        padding: 0;
+        height: 100vh;
+        width: 100vw;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+    }
+
+    /* 2. Paksa Container Utama Menjadi Tengah */
+    main.container {
+        max-width: none !important;
+        width: 100% !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: 100vh;
+    }
+
+    /* 3. SAMAKAN UKURAN (Lebar disamakan dengan Login: 400px) */
+    .register-container {
+        width: 100%;
+        max-width: 400px; /* Diubah dari 500px ke 400px agar sama dengan login */
+        padding: 15px;
+        z-index: 10;
+    }
+
+    .register-card {
+        background: white;
+        border-radius: 20px;
+        box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+        overflow: hidden;
+    }
+
+    /* 4. Samakan Padding Header */
+    .register-header {
+        background: linear-gradient(135deg, #4361ee 0%, #3f37c9 100%);
+        color: white;
+        padding: 30px; /* Disamakan dengan login */
+        text-align: center;
+    }
+
+    .register-header i { font-size: 3.5rem; }
+    .register-header h2 { font-weight: 700; margin-top: 10px; font-size: 1.5rem; }
+
+    /* 5. Button Style */
+    .btn-register {
+        background: #06d6a0;
+        border: none;
+        border-radius: 10px;
+        padding: 12px;
+        font-weight: 600;
+        color: white;
+        transition: 0.3s;
+    }
+
+    .btn-register:hover { opacity: 0.9; transform: translateY(-2px); }
+
+    .password-wrapper { position: relative; }
+    .password-toggle {
+        position: absolute;
+        right: 15px;
+        top: 50%;
+        transform: translateY(-50%);
+        cursor: pointer;
+        color: #6c757d;
+    }
+
+    /* Sembunyikan Nav & Footer */
+    nav, footer { display: none !important; }
+    
+    /* Hilangkan margin bawah berlebih pada form-text */
+    .form-text { margin-top: -10px; margin-bottom: 10px; font-size: 0.75rem; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="register-container">
+    <div class="register-card">
+        <div class="register-header">
+            <i class="bi bi-person-plus-fill"></i>
+            <h2>Daftar Akun</h2>
+            <p class="mb-0 small">Bergabung dengan kami</p>
+        </div>
+        
+        <div class="register-body p-4">
+            <form method="POST">
+                <div class="input-group mb-3">
+                    <span class="input-group-text bg-white border-end-0"><i class="bi bi-person"></i></span>
+                    <input type="text" name="username" class="form-control border-start-0" placeholder="Username" required>
+                </div>
+                
+                <div class="input-group mb-3">
+                    <span class="input-group-text bg-white border-end-0"><i class="bi bi-envelope"></i></span>
+                    <input type="email" name="email" class="form-control border-start-0" placeholder="Email" required>
+                </div>
+                
+                <div class="password-wrapper mb-3">
+                    <div class="input-group">
+                        <span class="input-group-text bg-white border-end-0"><i class="bi bi-lock"></i></span>
+                        <input type="password" name="password" id="password" class="form-control border-start-0" placeholder="Password" required>
+                    </div>
+                    <i class="bi bi-eye password-toggle" id="togglePassword"></i>
+                </div>
+                
+                <div class="password-wrapper mb-4">
+                    <div class="input-group">
+                        <span class="input-group-text bg-white border-end-0"><i class="bi bi-lock-fill"></i></span>
+                        <input type="password" name="confirm_password" id="confirmPassword" class="form-control border-start-0" placeholder="Konfirmasi" required>
+                    </div>
+                    <i class="bi bi-eye password-toggle" id="toggleConfirmPassword"></i>
+                </div>
+                
+                <button type="submit" class="btn btn-register w-100 mb-3">
+                    Daftar Sekarang
+                </button>
+            </form>
+            
+            <div class="text-center">
+                <p class="text-muted small">Sudah punya akun? <a href="{{ url_for('auth.login') }}" class="fw-bold text-decoration-none">Masuk</a></p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Toggle Password Visibility
+    function setupToggle(toggleId, inputId) {
+        const toggle = document.getElementById(toggleId);
+        const input = document.getElementById(inputId);
+        toggle.addEventListener('click', function() {
+            const type = input.getAttribute('type') === 'password' ? 'text' : 'password';
+            input.setAttribute('type', type);
+            this.classList.toggle('bi-eye');
+            this.classList.toggle('bi-eye-slash');
+        });
+    }
+
+    setupToggle('togglePassword', 'password');
+    setupToggle('toggleConfirmPassword', 'confirmPassword');
+
+    // Password Strength & Match Logic
+    const password = document.getElementById('password');
+    const confirmPassword = document.getElementById('confirmPassword');
+    const strength = document.getElementById('passwordStrength');
+    const matchDiv = document.getElementById('passwordMatch');
+
+    password.addEventListener('input', function() {
+        const val = this.value;
+        let level = 0;
+        if (val.length >= 6) level++;
+        if (/[A-Z]/.test(val)) level++;
+        if (/[0-9]/.test(val)) level++;
+        
+        strength.style.display = 'block';
+        if (level <= 1) { strength.style.width = '33%'; strength.style.backgroundColor = '#ef476f'; }
+        else if (level === 2) { strength.style.width = '66%'; strength.style.backgroundColor = '#ffd166'; }
+        else { strength.style.width = '100%'; strength.style.backgroundColor = '#06d6a0'; }
+        
+        checkMatch();
+    });
+
+    function checkMatch() {
+        if (confirmPassword.value.length > 0) {
+            if (password.value === confirmPassword.value) {
+                matchDiv.innerHTML = '<small class="text-success fw-bold">Password cocok!</small>';
+            } else {
+                matchDiv.innerHTML = '<small class="text-danger fw-bold">Password tidak cocok!</small>';
+            }
+        } else { matchDiv.innerHTML = ''; }
+    }
+
+    confirmPassword.addEventListener('input', checkMatch);
+
+    document.getElementById('registerForm').addEventListener('submit', function(e) {
+        if (password.value !== confirmPassword.value) {
+            e.preventDefault();
+            alert('Password tidak cocok!');
+        }
+    });
+</script>
+{% endblock %}

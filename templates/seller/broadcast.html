@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container py-4">
+    <div class="row">
+        <div class="col-lg-7">
+            <div class="card border-0 shadow-sm mb-4" style="border-radius: 15px;">
+                <div class="card-body p-4">
+                    <h4 class="fw-bold mb-4"><i class="bi bi-megaphone-fill text-primary me-2"></i>Kirim Promo Broadcast</h4>
+                    
+                    <label class="form-label fw-bold">1. Pilih Voucher Koleksi</label>
+                    <div class="row g-2 mb-4" id="voucherSelector">
+                        {% for v in vouchers %}
+                        <div class="col-md-6">
+                            <div class="card h-100 border-2 voucher-card {{ 'border-success' if v.is_active else '' }}" 
+                                 style="cursor: pointer; border-radius: 12px; transition: 0.3s;"
+                                 onclick="selectVoucher('{{ v.code }}', '{{ v.discount_value | rupiah }}', this)">
+                                <div class="card-body p-3">
+                                    <div class="d-flex justify-content-between mb-2">
+                                        <span class="badge bg-primary">{{ v.code }}</span>
+                                        <span class="badge {{ 'bg-success' if v.is_active else 'bg-secondary' }} small">{{ 'LIVE' if v.is_active else 'OFF' }}</span>
+                                    </div>
+                                    <h6 class="fw-bold mb-1">Rp {{ v.discount_value | rupiah }}</h6>
+                                    <small class="text-muted">Kuota: {{ v.quota - v.used_count }} left</small>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+
+                    <form action="{{ url_for('send_broadcast') }}" method="POST">
+                      <input type="hidden" name="voucher_code" id="selected_voucher_code" value="">
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">2. Target Penerima:</label>
+                            <select name="target" class="form-select rounded-pill">
+                                <option value="followers">Semua Pengikut Toko</option>
+                                <option value="cart_users">User yang Taruh Barang di Keranjang</option>
+                            </select>
+                        </div>
+                        <div class="mb-4">
+                            <label class="form-label fw-bold">3. Isi Pesan</label>
+                            <textarea name="message" id="broadcastMessage" class="form-control" rows="4" style="border-radius: 12px;" required></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100 py-2 fw-bold shadow-sm rounded-pill">
+                            <i class="bi bi-send-fill me-1"></i> Sebarkan Promo
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-5">
+            <h5 class="fw-bold mb-3">Manajemen Koleksi</h5>
+            <div class="row g-3">
+                {% for v in vouchers %}
+                <div class="col-12">
+                    <div class="card border-0 shadow-sm" style="border-radius: 12px;">
+                        <div class="card-body p-3">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <span class="fw-bold text-primary">{{ v.code }}</span>
+                                    <div class="small text-muted">Disc: Rp {{ v.discount_value | rupiah }}</div>
+                                </div>
+                                <div class="d-flex gap-2">
+                                    <button onclick="toggleVoucher({{ v.id }})" class="btn {{ 'btn-success' if v.is_active else 'btn-outline-secondary' }} btn-sm rounded-pill px-3">
+                                        {{ 'MATIKAN' if v.is_active else 'SIARKAN' }}
+                                    </button>
+                                    <button onclick="deleteVoucher({{ v.id }})" class="btn btn-light btn-sm text-danger rounded-circle">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script>
+    function toggleVoucher(id) {
+        fetch(`/api/voucher/toggle/${id}`, { method: 'POST' })
+        .then(res => res.json())
+        .then(data => { if(data.status === 'success') location.reload(); });
+    }
+
+    function deleteVoucher(id) {
+        Swal.fire({ title: 'Hapus?', icon: 'warning', showCancelButton: true, confirmButtonText: 'Hapus' })
+        .then(res => { if(res.isConfirmed) window.location.href=`/seller/voucher/delete/${id}`; });
+    }
+
+    function selectVoucher(code, discount, el) {
+        document.querySelectorAll('.voucher-card').forEach(c => c.classList.remove('border-primary', 'bg-light'));
+        el.classList.add('border-primary', 'bg-light');
+        
+        // ✅ SET KODE VOUCHER KE HIDDEN INPUT
+        document.getElementById('selected_voucher_code').value = code;
+        
+        document.getElementById('broadcastMessage').value = `Halo Puh! Gunakan kode: ${code} untuk diskon Rp ${discount}! Sikat sebelum ludes!`;
+    }
+</script>
+{% endblock %}

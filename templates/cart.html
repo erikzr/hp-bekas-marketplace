@@ -1,0 +1,1011 @@
+{% extends "base.html" %}
+
+{% block title %}Keranjang Belanja - HP Bekas{% endblock %}
+
+{% block extra_css %}
+<style>
+    body { background: #f5f5f5; }
+    
+    /* Header Keranjang */
+    .cart-header {
+        background: white;
+        padding: 20px;
+        border-radius: 8px;
+        margin-bottom: 15px;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+    }
+    
+    /* Table Header Style */
+    .cart-table-header {
+        background: white;
+        padding: 15px 20px;
+        border-radius: 8px;
+        display: grid;
+        grid-template-columns: 50px 3fr 1fr 1fr 1fr 80px;
+        align-items: center;
+        gap: 15px;
+        margin-bottom: 10px;
+        font-weight: 600;
+        color: #666;
+        font-size: 14px;
+    }
+    
+    /* Product Row */
+    .cart-item-row {
+        background: white;
+        padding: 20px;
+        border-radius: 8px;
+        margin-bottom: 10px;
+        display: grid;
+        grid-template-columns: 50px 3fr 1fr 1fr 1fr 80px;
+        align-items: center;
+        gap: 15px;
+        transition: all 0.2s;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    }
+    
+    .cart-item-row:hover {
+        box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+    
+    .cart-item-row.unavailable {
+        background: #fafafa;
+        opacity: 0.6;
+    }
+    
+    /* Product Info */
+    .product-info {
+        display: flex;
+        gap: 15px;
+        align-items: center;
+    }
+    
+    .product-image {
+        width: 80px;
+        height: 80px;
+        border-radius: 8px;
+        object-fit: cover;
+        border: 1px solid #e5e5e5;
+    }
+    
+    .product-details h6 {
+        font-size: 15px;
+        font-weight: 600;
+        margin-bottom: 5px;
+        color: #333;
+    }
+    
+    .product-details .variant-info {
+        font-size: 13px;
+        color: #888;
+        margin-bottom: 5px;
+    }
+    
+    /* Quantity Control */
+    .qty-control {
+        display: flex;
+        align-items: center;
+        border: 1px solid #e5e5e5;
+        border-radius: 6px;
+        width: fit-content;
+        overflow: hidden;
+    }
+    
+    .qty-control button {
+        width: 32px;
+        height: 32px;
+        border: none;
+        background: white;
+        cursor: pointer;
+        font-size: 16px;
+        color: #666;
+        transition: all 0.2s;
+    }
+    
+    .qty-control button:hover {
+        background: #f5f5f5;
+        color: #ff6b6b;
+    }
+    
+    .qty-control button:disabled {
+        opacity: 0.3;
+        cursor: not-allowed;
+    }
+    
+    .qty-control input {
+        width: 45px;
+        height: 32px;
+        border: none;
+        text-align: center;
+        font-weight: 600;
+        font-size: 14px;
+    }
+    
+    /* Price Display */
+    .item-price {
+        font-size: 16px;
+        font-weight: 600;
+        color: #ff6b6b;
+    }
+    
+    .item-subtotal {
+        font-size: 17px;
+        font-weight: 700;
+        color: #ff6b6b;
+    }
+    
+    /* Unavailable Badge */
+    .unavailable-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 4px 10px;
+        background: #fff3cd;
+        border: 1px solid #ffc107;
+        border-radius: 4px;
+        font-size: 12px;
+        color: #856404;
+        font-weight: 500;
+    }
+    
+    /* Delete Button */
+    .delete-btn {
+        border: none;
+        background: transparent;
+        color: #999;
+        cursor: pointer;
+        font-size: 20px;
+        transition: all 0.2s;
+    }
+    
+    .delete-btn:hover {
+        color: #ff4444;
+        transform: scale(1.1);
+    }
+    
+    /* Voucher Section */
+    .voucher-section {
+        background: white;
+        padding: 15px 20px;
+        border-radius: 8px;
+        margin: 15px 0;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    }
+    
+    .voucher-icon {
+        color: #ff6b6b;
+        font-size: 24px;
+    }
+    
+    .voucher-text {
+        flex: 1;
+        margin-left: 15px;
+    }
+    
+    .voucher-text strong {
+        color: #333;
+        font-size: 15px;
+    }
+    
+    .voucher-text small {
+        color: #888;
+        font-size: 13px;
+    }
+    
+    /* Checkout Summary (Sticky Bottom) */
+    .checkout-summary {
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        background: white;
+        border-top: 2px solid #f0f0f0;
+        padding: 15px 20px;
+        box-shadow: 0 -2px 10px rgba(0,0,0,0.1);
+        z-index: 1000;
+    }
+    
+    .checkout-summary-inner {
+        max-width: 1200px;
+        margin: 0 auto;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+    
+    .summary-left {
+        display: flex;
+        align-items: center;
+        gap: 30px;
+    }
+    
+    .select-all-wrapper {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+    
+    .select-all-wrapper input[type="checkbox"] {
+        width: 18px;
+        height: 18px;
+        cursor: pointer;
+    }
+    
+    .selected-count {
+        color: #666;
+        font-size: 14px;
+    }
+    
+    .summary-right {
+        display: flex;
+        align-items: center;
+        gap: 30px;
+    }
+    
+    .total-price-wrapper {
+        text-align: right;
+    }
+    
+    .total-label {
+        font-size: 14px;
+        color: #666;
+        margin-bottom: 2px;
+    }
+    
+    .total-amount {
+        font-size: 24px;
+        font-weight: 700;
+        color: #ff6b6b;
+    }
+    
+    .btn-checkout-main {
+        background: linear-gradient(135deg, #ff6b6b, #ee5a6f);
+        color: white;
+        border: none;
+        padding: 12px 40px;
+        border-radius: 6px;
+        font-size: 16px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s;
+        box-shadow: 0 4px 12px rgba(255, 107, 107, 0.3);
+    }
+    
+    .btn-checkout-main:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 16px rgba(255, 107, 107, 0.4);
+    }
+    
+    .btn-checkout-main:disabled {
+        background: #ccc;
+        cursor: not-allowed;
+        box-shadow: none;
+        transform: none;
+    }
+    
+    /* Spacer untuk sticky footer */
+    .checkout-spacer {
+        height: 100px;
+    }
+    
+    /* Empty Cart */
+    .empty-cart {
+        background: white;
+        border-radius: 8px;
+        padding: 60px 20px;
+        text-align: center;
+    }
+    
+    .empty-cart i {
+        font-size: 80px;
+        color: #ddd;
+        margin-bottom: 20px;
+    }
+    
+    /* Responsive */
+    @media (max-width: 768px) {
+        .cart-table-header {
+            display: none;
+        }
+        
+        .cart-item-row {
+            grid-template-columns: 1fr;
+            gap: 10px;
+        }
+        
+        .product-info {
+            grid-column: 1;
+        }
+        
+        .checkout-summary-inner {
+            flex-direction: column;
+            gap: 15px;
+        }
+        
+        .summary-left, .summary-right {
+            width: 100%;
+            justify-content: space-between;
+        }
+        
+        .btn-checkout-main {
+            width: 100%;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<script type="text/javascript"
+  src="https://app.sandbox.midtrans.com/snap/snap.js"
+  data-client-key="SB-Mid-client-lwqtLrnUOVZyKmza"></script>
+
+<div class="container mt-4 mb-5">
+    <!-- Cart Header -->
+    <div class="cart-header">
+        <h3 class="fw-bold mb-0">
+            <i class="bi bi-cart3 text-primary"></i> Keranjang Belanja
+            {% if items %}
+            <span class="badge bg-primary ms-2">{{ items|length }} Item</span>
+            {% endif %}
+        </h3>
+    </div>
+
+    {% if items %}
+        <!-- Table Header (Desktop Only) -->
+        <div class="cart-table-header">
+            <div></div>
+            <div>Produk</div>
+            <div>Harga Satuan</div>
+            <div>Kuantitas</div>
+            <div>Total Harga</div>
+            <div>Aksi</div>
+        </div>
+
+        <!-- Cart Items -->
+        <div id="cart-items-container">
+            {% for item in items %}
+            <div class="cart-item-row {{ 'unavailable' if not item.product.is_active else '' }}" 
+                 id="item-row-{{ item.id }}"
+                 data-seller-id="{{ item.product.seller_id }}">
+                
+                <!-- Checkbox -->
+                <div>
+                    <input type="checkbox" 
+                           class="form-check-input item-checkbox" 
+                           id="check-{{ item.id }}"
+                           data-item-id="{{ item.id }}"
+                           data-product-id="{{ item.product.id }}"
+                           data-price="{{ item.numeric_price }}" 
+                           data-quantity="{{ item.quantity }}"
+                           data-seller-id="{{ item.product.seller_id }}"
+                           {{ 'disabled' if not item.product.is_active else 'checked' }}
+                           onchange="updateSummary()"
+                           style="width: 20px; height: 20px; cursor: pointer;">
+                </div>
+
+                <!-- Product Info -->
+                <div class="product-info">
+                    <img src="{{ url_for('static', filename='uploads/' + item.product.image) if item.product.image else 'https://via.placeholder.com/80' }}" 
+                        class="product-image" 
+                        alt="{{ item.product.name }}"
+                        style="{{ 'filter: grayscale(100%);' if not item.product.is_active else '' }}">
+                    
+                    <div class="product-details">
+                        <h6>{{ item.product.name }}</h6>
+                        
+                    <!-- ✅ TAMPILKAN INFO VARIAN (JIKA ADA) -->
+                    <div class="variant-info">
+                        <i class="bi bi-bookmark"></i> {{ item.product.brand }} • {{ item.product.condition }}
+                        
+                        {% if item.variant %}
+                        <br>
+                        <span class="badge bg-light text-dark border mt-1">
+                            <i class="bi bi-palette"></i> {{ item.variant.color_name }} | 
+                            <i class="bi bi-hdd"></i> {{ item.variant.storage }}
+                        </span>
+                        {% endif %}
+                    </div>
+                        
+                        {% if not item.product.is_active %}
+                        <span class="unavailable-badge">
+                            <i class="bi bi-exclamation-triangle-fill"></i>
+                            Stok Ditangguhkan
+                        </span>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Unit Price -->
+                <div class="item-price">
+                    {% if item.product.is_active %}
+                    Rp {{ "{:,.0f}".format(item.numeric_price).replace(',', '.') }}
+                    {% else %}
+                    <span class="text-muted">-</span>
+                    {% endif %}
+                </div>
+
+                <!-- Quantity Control -->
+                <div>
+                    {% if item.product.is_active %}
+                    <div class="qty-control">
+                        <button onclick="changeQty('{{ item.id }}', 'decrease')" 
+                                id="btn-dec-{{ item.id }}">
+                            <i class="bi bi-dash"></i>
+                        </button>
+                        <input type="text" 
+                               value="{{ item.quantity }}" 
+                               id="qty-input-{{ item.id }}" 
+                               readonly>
+                        <button onclick="changeQty('{{ item.id }}', 'increase')">
+                            <i class="bi bi-plus"></i>
+                        </button>
+                    </div>
+                    {% else %}
+                    <span class="text-muted small">Tidak tersedia</span>
+                    {% endif %}
+                </div>
+
+                <!-- Subtotal -->
+                <div class="item-subtotal" id="subtotal-{{ item.id }}">
+                    {% if item.product.is_active %}
+                    Rp {{ "{:,.0f}".format(item.numeric_price * item.quantity).replace(',', '.') }}
+                    {% else %}
+                    <span class="text-muted">-</span>
+                    {% endif %}
+                </div>
+
+                <!-- Delete Button -->
+                <div>
+                    <button onclick="removeItem('{{ item.id }}')" class="delete-btn">
+                        <i class="bi bi-trash"></i>
+                    </button>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        <!-- Voucher Section -->
+        <div class="voucher-section">
+            <i class="bi bi-ticket-perforated voucher-icon"></i>
+            <div class="voucher-text">
+                <strong id="voucherTitle">Pilih Voucher</strong><br>
+                <small id="voucherDesc">Dapatkan potongan harga spesial</small>
+            </div>
+            <button class="btn btn-outline-primary btn-sm" onclick="openVoucherModal()">
+                <span id="btnVoucherText">Pilih Voucher</span>
+            </button>
+        </div>
+
+        <!-- Modal Voucher -->
+        <div class="modal fade" id="voucherModal" tabindex="-1">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content" style="border-radius: 15px;">
+                    <div class="modal-header border-0">
+                        <h5 class="modal-title fw-bold">
+                            <i class="bi bi-ticket-perforated-fill text-primary me-2"></i>
+                            Pilih Voucher
+                        </h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body p-4">
+                        <!-- Loading State -->
+                        <div id="voucherLoading" class="text-center py-4">
+                            <div class="spinner-border text-primary" role="status"></div>
+                            <p class="text-muted mt-2 mb-0">Memuat voucher...</p>
+                        </div>
+                        
+                        <!-- Voucher List -->
+                        <div id="voucherListContainer" style="display: none;">
+                            <!-- Will be filled by JS -->
+                        </div>
+                        
+                        <!-- Empty State -->
+                        <div id="voucherEmptyState" class="text-center py-4" style="display: none;">
+                            <i class="bi bi-inbox text-muted" style="font-size: 3rem;"></i>
+                            <p class="text-muted mt-3 mb-0">Belum ada voucher yang bisa dipakai</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Checkout Summary (Sticky Bottom) - UPDATED -->
+        <div class="checkout-summary">
+            <div class="checkout-summary-inner">
+                <div class="summary-left">
+                    <!-- Select All -->
+                    <div class="select-all-wrapper">
+                        <input type="checkbox" id="selectAllCheckbox" onchange="toggleSelectAll()" checked>
+                        <label for="selectAllCheckbox" style="cursor: pointer; margin: 0;">
+                            Pilih Semua
+                        </label>
+                    </div>
+
+                    <!-- Selected Count -->
+                    <div class="selected-count">
+                        <span id="selectedCount">0</span> item dipilih
+                    </div>
+
+                    <!-- Delete Selected -->
+                    <button onclick="deleteSelected()" class="btn btn-link text-danger p-0">
+                        Hapus
+                    </button>
+                </div>
+
+                <div class="summary-right">
+                    <!-- ✅ DETAIL BREAKDOWN -->
+                    <div class="total-price-wrapper">
+                        <div class="small text-muted mb-1">
+                            <div class="d-flex justify-content-between" style="min-width: 200px;">
+                                <span>Subtotal:</span>
+                                <span id="miniSubtotal">Rp 0</span>
+                            </div>
+                            <div class="d-flex justify-content-between">
+                                <span>Ongkir:</span>
+                                <span>Rp 10.000</span>
+                            </div>
+                            <div class="d-flex justify-content-between">
+                                <span>Pajak (1%):</span>
+                                <span id="miniTax">Rp 0</span>
+                            </div>
+                            <div class="d-flex justify-content-between text-success" id="miniDiscountRow" style="display: none;">
+                                <span>Diskon:</span>
+                                <span id="miniDiscount">- Rp 0</span>
+                            </div>
+                        </div>
+                        <div class="total-label">Total Pembayaran</div>
+                        <div class="total-amount">Rp <span id="totalAmount">0</span></div>
+                    </div>
+
+                    <!-- Checkout Button -->
+                    <button onclick="proceedCheckout()" 
+                            class="btn-checkout-main" 
+                            id="checkoutBtn">
+                        Checkout (<span id="checkoutCount">0</span>)
+                    </button>
+                </div>
+            </div>
+        </div>
+
+    {% else %}
+        <!-- Empty Cart State -->
+        <div class="empty-cart">
+            <i class="bi bi-cart-x"></i>
+            <h4 class="fw-bold mb-2">Keranjang Belanja Kosong</h4>
+            <p class="text-muted mb-4">Yuk, mulai belanja sekarang!</p>
+            <a href="/" class="btn btn-primary btn-lg">
+                <i class="bi bi-shop"></i> Mulai Belanja
+            </a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// ==========================================
+// UPDATE QUANTITY (AJAX)
+// ==========================================
+function changeQty(itemId, action) {
+    fetch(`/api/cart/update/${itemId}/${action}`)
+        .then(response => response.json())
+        .then(data => {
+            if (data.status === 'success') {
+                // Update input quantity
+                document.getElementById(`qty-input-${itemId}`).value = data.new_qty;
+                
+                // Update checkbox data attribute
+                const checkbox = document.getElementById(`check-${itemId}`);
+                checkbox.setAttribute('data-quantity', data.new_qty);
+                
+                // Update subtotal
+                const price = data.product_price;
+                const subtotal = price * data.new_qty;
+                document.getElementById(`subtotal-${itemId}`).innerHTML = 
+                    'Rp ' + subtotal.toLocaleString('id-ID');
+                
+                // Disable decrease button if qty = 1
+                const btnDec = document.getElementById(`btn-dec-${itemId}`);
+                if (data.new_qty <= 1) {
+                    btnDec.disabled = true;
+                } else {
+                    btnDec.disabled = false;
+                }
+                
+                // Update summary
+                updateSummary();
+            }
+        })
+        .catch(err => {
+            console.error('Error:', err);
+            showToast('error', 'Gagal mengubah jumlah');
+        });
+}
+
+// ==========================================
+// REMOVE ITEM (AJAX)
+// ==========================================
+function removeItem(itemId) {
+    Swal.fire({
+        title: 'Hapus dari Keranjang?',
+        text: 'Barang ini akan dihapus dari keranjang belanja',
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonColor: '#ff6b6b',
+        cancelButtonColor: '#6c757d',
+        confirmButtonText: 'Ya, Hapus!',
+        cancelButtonText: 'Batal'
+    }).then((result) => {
+        if (result.isConfirmed) {
+            fetch(`/api/cart/remove/${itemId}`, { method: 'POST' })
+                .then(res => res.json())
+                .then(data => {
+                    if (data.status === 'success') {
+                        // Animate & remove
+                        const row = document.getElementById(`item-row-${itemId}`);
+                        row.style.opacity = '0';
+                        row.style.transform = 'translateX(100px)';
+                        
+                        setTimeout(() => {
+                            row.remove();
+                            updateSummary();
+                            
+                            // Reload if cart empty
+                            const remainingItems = document.querySelectorAll('.cart-item-row');
+                            if (remainingItems.length === 0) {
+                                location.reload();
+                            }
+                        }, 300);
+                        
+                        showToast('success', 'Item berhasil dihapus');
+                    }
+                })
+                .catch(err => {
+                    showToast('error', 'Gagal menghapus item');
+                });
+        }
+    });
+}
+
+// ==========================================
+// DELETE SELECTED ITEMS
+// ==========================================
+function deleteSelected() {
+    const selectedCheckboxes = document.querySelectorAll('.item-checkbox:checked:not(:disabled)');
+    
+    if (selectedCheckboxes.length === 0) {
+        showToast('warning', 'Pilih item yang ingin dihapus');
+        return;
+    }
+    
+    Swal.fire({
+        title: `Hapus ${selectedCheckboxes.length} Item?`,
+        text: 'Item yang dipilih akan dihapus dari keranjang',
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonColor: '#ff6b6b',
+        confirmButtonText: 'Ya, Hapus Semua!'
+    }).then((result) => {
+        if (result.isConfirmed) {
+            const itemIds = Array.from(selectedCheckboxes).map(cb => cb.getAttribute('data-item-id'));
+            
+            // Delete each item
+            Promise.all(
+                itemIds.map(id => 
+                    fetch(`/api/cart/remove/${id}`, { method: 'POST' })
+                    .then(res => res.json())
+                )
+            ).then(() => {
+                showToast('success', 'Item berhasil dihapus');
+                setTimeout(() => location.reload(), 1000);
+            });
+        }
+    });
+}
+
+// ==========================================
+// TOGGLE SELECT ALL
+// ==========================================
+function toggleSelectAll() {
+    const masterCheckbox = document.getElementById('selectAllCheckbox');
+    const allCheckboxes = document.querySelectorAll('.item-checkbox:not(:disabled)');
+    
+    allCheckboxes.forEach(cb => {
+        cb.checked = masterCheckbox.checked;
+    });
+    
+    updateSummary();
+}
+
+// ==========================================
+// UPDATE SUMMARY - VERSI LENGKAP (ONGKIR + PAJAK + DISKON)
+// ==========================================
+function updateSummary() {
+    const selectedCheckboxes = document.querySelectorAll('.item-checkbox:checked:not(:disabled)');
+    
+    let subtotal = 0;
+    let totalItems = 0;
+    
+    selectedCheckboxes.forEach(cb => {
+        const price = parseInt(cb.getAttribute('data-price'));
+        const qty = parseInt(cb.getAttribute('data-quantity'));
+        subtotal += (price * qty);
+        totalItems++;
+    });
+    
+    // ✅ HITUNG ONGKIR, PAJAK, DISKON
+    const ongkir = 10000;
+    const pajak = Math.floor(subtotal * 1 / 100); // 1% dari subtotal
+    
+    let discountAmount = 0;
+    if (selectedVoucherCode && selectedVoucherDiscount > 0) {
+        discountAmount = selectedVoucherDiscount;
+        
+        // Pastikan diskon tidak melebihi subtotal
+        if (discountAmount > subtotal) {
+            discountAmount = subtotal;
+        }
+    }
+    
+    // Total akhir
+    const finalTotal = subtotal + ongkir + pajak - discountAmount;
+    
+    // ✅ UPDATE UI
+    document.getElementById('selectedCount').textContent = totalItems;
+    document.getElementById('miniSubtotal').textContent = 'Rp ' + subtotal.toLocaleString('id-ID');
+    document.getElementById('miniTax').textContent = 'Rp ' + pajak.toLocaleString('id-ID');
+    
+    // Tampilkan/sembunyikan diskon
+    if (discountAmount > 0) {
+        document.getElementById('miniDiscountRow').style.display = 'flex';
+        document.getElementById('miniDiscount').textContent = '- Rp ' + discountAmount.toLocaleString('id-ID');
+    } else {
+        document.getElementById('miniDiscountRow').style.display = 'none';
+    }
+    
+    document.getElementById('totalAmount').textContent = finalTotal.toLocaleString('id-ID');
+    document.getElementById('checkoutCount').textContent = totalItems;
+    
+    // Enable/disable checkout button
+    const checkoutBtn = document.getElementById('checkoutBtn');
+    checkoutBtn.disabled = (totalItems === 0);
+    
+    // Update master checkbox
+    const allCheckboxes = document.querySelectorAll('.item-checkbox:not(:disabled)');
+    const checkedCount = selectedCheckboxes.length;
+    const masterCheckbox = document.getElementById('selectAllCheckbox');
+    
+    if (masterCheckbox) {
+        masterCheckbox.checked = (allCheckboxes.length > 0 && checkedCount === allCheckboxes.length);
+        masterCheckbox.indeterminate = (checkedCount > 0 && checkedCount < allCheckboxes.length);
+    }
+}
+
+// ==========================================
+// PROCEED TO CHECKOUT - VERSI VOUCHER
+// ==========================================
+function proceedCheckout() {
+    const selectedCheckboxes = document.querySelectorAll('.item-checkbox:checked:not(:disabled)');
+    const itemIds = Array.from(selectedCheckboxes).map(cb => cb.getAttribute('data-item-id'));
+
+    if (itemIds.length === 0) {
+        showToast('warning', 'Pilih barang yang ingin dibeli');
+        return;
+    }
+
+    // ✅ BUILD URL dengan voucher (jika ada)
+    let checkoutUrl = `/checkout?items=${itemIds.join(',')}`;
+    
+    if (selectedVoucherCode) {
+        checkoutUrl += `&voucher=${encodeURIComponent(selectedVoucherCode)}`;
+    }
+    
+    // Redirect ke halaman checkout
+    window.location.href = checkoutUrl;
+}
+
+// ==========================================
+// INITIALIZE ON PAGE LOAD
+// ==========================================
+document.addEventListener('DOMContentLoaded', function() {
+    updateSummary();
+    
+    // Disable decrease button for qty = 1
+    document.querySelectorAll('[id^="qty-input-"]').forEach(input => {
+        if (parseInt(input.value) <= 1) {
+            const itemId = input.id.replace('qty-input-', '');
+            const btn = document.getElementById(`btn-dec-${itemId}`);
+            if (btn) btn.disabled = true;
+        }
+    });
+});
+
+// ==========================================
+// VOUCHER MANAGEMENT
+// ==========================================
+let selectedVoucherCode = null;
+let selectedVoucherDiscount = 0;
+let selectedVoucherType = null;
+let voucherModal = null;
+let availableVouchers = [];
+
+// Initialize Modal
+document.addEventListener('DOMContentLoaded', function() {
+    voucherModal = new bootstrap.Modal(document.getElementById('voucherModal'));
+    updateSummary();
+});
+
+// Open Voucher Modal
+function openVoucherModal() {
+    const selectedCheckboxes = document.querySelectorAll('.item-checkbox:checked:not(:disabled)');
+    
+    if (selectedCheckboxes.length === 0) {
+        showToast('warning', 'Pilih barang dulu sebelum memilih voucher');
+        return;
+    }
+    
+    // Get selected item IDs
+    const itemIds = Array.from(selectedCheckboxes).map(cb => 
+        parseInt(cb.getAttribute('data-item-id'))
+    );
+    
+    // Show modal
+    voucherModal.show();
+    
+    // Load vouchers
+    loadVouchersForCart(itemIds);
+}
+
+// Load Vouchers via API
+function loadVouchersForCart(itemIds) {
+    const loading = document.getElementById('voucherLoading');
+    const container = document.getElementById('voucherListContainer');
+    const emptyState = document.getElementById('voucherEmptyState');
+    
+    loading.style.display = 'block';
+    container.style.display = 'none';
+    emptyState.style.display = 'none';
+    
+    fetch('/api/voucher/get-for-cart', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({cart_item_ids: itemIds})
+    })
+    .then(res => res.json())
+    .then(data => {
+        loading.style.display = 'none';
+        
+        if (data.status === 'success') {
+            availableVouchers = data.vouchers;
+            
+            if (availableVouchers.length === 0) {
+                emptyState.style.display = 'block';
+                return;
+            }
+            
+            // Render voucher cards
+            renderVoucherCards(availableVouchers);
+            container.style.display = 'block';
+        } else {
+            showToast('error', data.message);
+            emptyState.style.display = 'block';
+        }
+    })
+    .catch(err => {
+        loading.style.display = 'none';
+        console.error('Error loading vouchers:', err);
+        showToast('error', 'Gagal memuat voucher');
+        emptyState.style.display = 'block';
+    });
+}
+
+// Render Voucher Cards
+function renderVoucherCards(vouchers) {
+    const container = document.getElementById('voucherListContainer');
+    container.innerHTML = '';
+    
+    vouchers.forEach(v => {
+        const isSelected = (selectedVoucherCode === v.code);
+        
+        const card = `
+            <div class="voucher-card ${isSelected ? 'selected' : ''}" 
+                 onclick="selectVoucherInCart('${v.code}', ${v.discount_value}, '${v.discount_type}')"
+                 style="border: 2px solid ${isSelected ? '#ff6b6b' : '#e0e0e0'}; 
+                        border-radius: 12px; padding: 15px; margin-bottom: 12px; 
+                        cursor: pointer; transition: all 0.2s; position: relative;
+                        background: ${isSelected ? '#fff5f5' : 'white'};">
+                
+                ${v.jumlah_stok > 1 ? `
+                <span class="position-absolute top-0 end-0 translate-middle badge rounded-pill bg-danger" 
+                      style="font-size: 0.7rem;">
+                    ${v.jumlah_stok}x
+                </span>` : ''}
+                
+                <div class="d-flex justify-content-between align-items-start">
+                    <div class="flex-grow-1">
+                        <div class="d-flex align-items-center gap-2 mb-2">
+                            <span class="badge bg-primary">${v.code}</span>
+                            <span class="badge bg-${v.discount_type === 'marketplace' ? 'success' : 'info'}">
+                                ${v.discount_type === 'marketplace' ? 'Marketplace' : 'Toko'}
+                            </span>
+                        </div>
+                        
+                        <h6 class="fw-bold text-primary mb-1">
+                            Diskon Rp ${v.discount_value.toLocaleString('id-ID')}
+                        </h6>
+                        
+                        <div class="small text-muted">
+                            <i class="bi bi-info-circle me-1"></i>
+                            Min. belanja: Rp ${v.min_purchase.toLocaleString('id-ID')}
+                        </div>
+                        
+                        <div class="small text-danger">
+                            <i class="bi bi-clock me-1"></i>
+                            Berlaku s/d ${v.expired_at}
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <i class="bi ${isSelected ? 'bi-check-circle-fill text-primary' : 'bi-circle'}" 
+                           style="font-size: 1.5rem;"></i>
+                    </div>
+                </div>
+            </div>
+        `;
+        
+        container.innerHTML += card;
+    });
+    
+    // Add "Tidak Pakai Voucher" option
+    const noVoucherSelected = (selectedVoucherCode === null);
+    
+    container.innerHTML += `
+        <div class="voucher-card ${noVoucherSelected ? 'selected' : ''}" 
+             onclick="selectVoucherInCart(null, 0, null)"
+             style="border: 2px solid ${noVoucherSelected ? '#ff6b6b' : '#e0e0e0'}; 
+                    border-radius: 12px; padding: 15px; cursor: pointer; 
+                    transition: all 0.2s; background: ${noVoucherSelected ? '#fff5f5' : 'white'};">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h6 class="mb-0 fw-bold">Tidak Pakai Voucher</h6>
+                </div>
+                <i class="bi ${noVoucherSelected ? 'bi-check-circle-fill text-primary' : 'bi-circle'}" 
+                   style="font-size: 1.5rem;"></i>
+            </div>
+        </div>
+    `;
+}
+
+// Select Voucher
+function selectVoucherInCart(code, discount, type) {
+    selectedVoucherCode = code;
+    selectedVoucherDiscount = discount;
+    selectedVoucherType = type;
+    
+    // Update UI
+    if (code === null) {
+        document.getElementById('voucherTitle').textContent = 'Pilih Voucher';
+        document.getElementById('voucherDesc').textContent = 'Dapatkan potongan harga spesial';
+        document.getElementById('btnVoucherText').textContent = 'Pilih Voucher';
+    } else {
+        document.getElementById('voucherTitle').innerHTML = `<i class="bi bi-check-circle-fill text-success me-1"></i> Voucher Terpilih`;
+        document.getElementById('voucherDesc').textContent = `${code} - Diskon Rp ${discount.toLocaleString('id-ID')}`;
+        document.getElementById('btnVoucherText').textContent = 'Ubah';
+    }
+    
+    // Re-render cards to update selected state
+    renderVoucherCards(availableVouchers);
+    
+    // Update summary
+    updateSummary();
+    
+    // Close modal after 500ms
+    setTimeout(() => {
+        voucherModal.hide();
+    }, 500);
+}
+</script>
+{% endblock %}

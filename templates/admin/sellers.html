@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container">
+    <a href="/admin/dashboard" class="btn btn-sm btn-link mb-3 p-0"><i class="bi bi-arrow-left"></i> Kembali</a>
+    <h3 class="fw-bold mb-4">Monitoring Penjual</h3>
+
+    <div class="row">
+        {% for s in sellers %}
+        <div class="col-md-4 mb-3">
+            <div class="card border-0 shadow-sm p-3">
+                <div class="d-flex align-items-center">
+                    <i class="bi bi-shop fs-1 me-3 text-primary"></i>
+                    <div>
+                        <h6 class="fw-bold mb-0">{{ s.username }}</h6>
+                        <small class="text-muted">{{ s.email }}</small><br>
+                        <span class="badge bg-success small">Verified Seller</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% else %}
+        <p class="text-center text-muted">Belum ada penjual yang terverifikasi.</p>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h3 class="fw-bold mb-0">
+            <i class="bi bi-cart-check-fill text-info"></i> Monitor Keranjang Pembeli
+        </h3>
+        <a href="{{ url_for('seller_dashboard') }}" class="btn btn-outline-secondary shadow-sm">
+            <i class="bi bi-arrow-left"></i> Kembali ke Dashboard
+        </a>
+    </div>
+
+    <div class="row">
+        {% for buyer in potential_buyers %}
+        <div class="col-md-6 mb-4">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-info bg-opacity-10 d-flex justify-content-between align-items-center">
+                    <span class="fw-bold"><i class="bi bi-person-circle"></i> {{ buyer.username }}</span>
+                    <span class="badge bg-info text-white">{{ buyer.total_items }} Produk</span>
+                </div>
+                
+                <div class="card-body">
+                    {% for item in buyer.cart_items %}
+                    <div class="d-flex align-items-center mb-3 pb-2 border-bottom">
+                        <img src="{{ url_for('static', filename='uploads/' + item.product_image) }}" 
+                             class="rounded me-3" style="width: 50px; height: 50px; object-fit: cover;">
+                        
+                        <div class="flex-grow-1">
+                            <h6 class="mb-0 fw-bold">{{ item.product_name }}</h6>
+                            <div class="d-flex gap-2 mt-1">
+                                <small class="badge bg-light text-dark border">
+                                    <i class="bi bi-palette" style="color: {{ item.color_code }};"></i> {{ item.color_name }}
+                                </small>
+                                <small class="badge bg-light text-dark border">{{ item.storage }}GB</small>
+                            </div>
+                        </div>
+                        <div class="text-end">
+                            <div class="small fw-bold text-primary">Qty: {{ item.quantity }}</div>
+                            <small class="text-muted">{{ item.added_at | timeago }}</small>
+                        </div>
+                    </div>
+                    {% endfor %}
+                    
+                    <div class="d-grid mt-2">
+                        <button class="btn btn-outline-info btn-sm" disabled>
+                            <i class="bi bi-chat-dots"></i> Hubungi Pembeli (Coming Soon)
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% else %}
+        <div class="col-12 text-center py-5">
+            <div class="text-muted">
+                <i class="bi bi-cart-x" style="font-size: 3rem;"></i>
+                <p class="mt-3">Belum ada pembeli yang memasukkan produk Anda ke keranjang.</p>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

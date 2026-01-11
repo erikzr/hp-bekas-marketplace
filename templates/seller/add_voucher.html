@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container py-5">
+    <div class="card shadow-sm border-0 mx-auto" style="max-width: 600px; border-radius: 15px;">
+        <div class="card-body p-4">
+            <h4 class="fw-bold mb-4">
+                <i class="bi bi-plus-circle-fill me-2 text-primary"></i>Buat Koleksi Voucher
+            </h4>
+            
+            <form action="{{ url_for('seller_add_voucher') }}" method="POST" id="voucherForm">
+                <div class="mb-3">
+                    <label class="form-label fw-bold">Kode Voucher</label>
+                    <input type="text" name="code" class="form-control" placeholder="CONTOH: HEMAT10" required maxlength="20" style="text-transform: uppercase;">
+                </div>
+
+                <div class="row">
+                    <div class="col-6 mb-3">
+                        <label class="form-label fw-bold small">Potongan (Rp)</label>
+                        <input type="text" id="display_discount" class="form-control currency-input" placeholder="10.000" required>
+                        <input type="hidden" name="discount" id="real_discount">
+                    </div>
+                    <div class="col-6 mb-3">
+                        <label class="form-label fw-bold small">Min. Belanja</label>
+                        <input type="text" id="display_min_purchase" class="form-control currency-input" value="0">
+                        <input type="hidden" name="min_purchase" id="real_min_purchase" value="0">
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-bold text-danger">Total Budget (Rp)</label>
+                    <input type="text" id="display_budget" class="form-control currency-input" placeholder="500.000" required>
+                    <input type="hidden" name="budget" id="real_budget">
+                </div>
+
+                <div class="row align-items-end">
+                    <div class="col-6 mb-3">
+                        <label class="form-label fw-bold text-primary small">Kuota (Orang)</label>
+                        <input type="number" name="quota" id="auto_quota" class="form-control bg-light fw-bold text-primary" readonly value="0">
+                    </div>
+                    <div class="col-6 mb-3">
+                        <label class="form-label fw-bold small">Kadaluarsa</label>
+                        <input type="date" name="expired_at" class="form-control" required min="{{ now_date }}">
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary w-100 py-3 fw-bold shadow-sm rounded-pill mt-3">
+                    <i class="bi bi-save-fill me-1"></i> Simpan ke Koleksi
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const inputs = document.querySelectorAll('.currency-input');
+        function formatNumber(n) { return n.replace(/\D/g, "").replace(/\B(?=(\d{3})+(?!\d))/g, "."); }
+        function calculateQuota() {
+            const disc = parseInt(document.getElementById('real_discount').value) || 0;
+            const budg = parseInt(document.getElementById('real_budget').value) || 0;
+            document.getElementById('auto_quota').value = (disc > 0 && budg > 0) ? Math.floor(budg / disc) : 0;
+        }
+        inputs.forEach(input => {
+            input.addEventListener('input', function() {
+                let val = this.value.replace(/\./g, '');
+                document.getElementById(this.id.replace('display_', 'real_')).value = val;
+                this.value = formatNumber(val);
+                calculateQuota();
+            });
+        });
+    });
+</script>
+{% endblock %}
